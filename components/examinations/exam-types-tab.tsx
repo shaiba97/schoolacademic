@@ -28,8 +28,10 @@ import {
 import { createExamType, deleteExamType, listExamTypes, updateExamType } from "@/lib/api/exam-types";
 import type { ApiExamType, CreateExamTypePayload } from "@/lib/api/types";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
+  const { t } = useI18n();
   const [data, setData] = React.useState(initialData);
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -77,7 +79,7 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
       setFormOpen(false);
       setEditing(null);
     } catch (cause) {
-      setFormError(academicErrorMessage(cause, "Unable to save exam type"));
+        setFormError(academicErrorMessage(cause, t("examinations.types.errorSaveFailed")));
     } finally {
       setPending(false);
     }
@@ -92,7 +94,7 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
       setData((current) => current.filter((t) => t.id !== deleteTarget.id));
       setDeleteTarget(null);
     } catch (cause) {
-      setError(academicErrorMessage(cause, "Unable to delete exam type"));
+      setError(academicErrorMessage(cause, t("examinations.types.errorDeleteFailed")));
       setDeleteTarget(null);
     } finally {
       setDeletePending(false);
@@ -105,7 +107,7 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
     try {
       setData(await listExamTypes());
     } catch (cause) {
-      setError(academicErrorMessage(cause, "Unable to load exam types"));
+      setError(academicErrorMessage(cause, t("examinations.types.errorLoadFailed")));
     } finally {
       setLoading(false);
     }
@@ -120,13 +122,13 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
   const columns: Column<ApiExamType>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("examinations.types.colName"),
       accessor: (t) => <span className="font-medium">{t.name}</span>,
       sortable: true,
     },
     {
       id: "weight",
-      header: "Default Weight",
+      header: t("examinations.types.colWeight"),
       accessor: (t) => <span className="font-mono text-xs">{t.defaultWeight ?? "—"}</span>,
       sortable: true,
     },
@@ -135,9 +137,9 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3 justify-between items-start">
-        <p className="text-sm text-muted-foreground">Reusable templates — Midterm, Final, Quiz, Practical.</p>
+        <p className="text-sm text-muted-foreground">{t("examinations.types.subtitle")}</p>
         <Button type="button" onClick={openCreate} disabled={pending}>
-          <Plus size={16} /> Add Exam Type
+          <Plus size={16} /> {t("examinations.types.add")}
         </Button>
       </div>
 
@@ -145,7 +147,7 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
           <span>{error}</span>
           <Button type="button" variant="outline" size="sm" onClick={() => void retry()} disabled={loading}>
-            Retry
+            {t("common.retry")}
           </Button>
         </div>
       ) : null}
@@ -153,11 +155,11 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
       <div className="relative max-w-sm">
         <Search size={16} className="absolute left-2.5 top-2.5 text-muted-foreground" aria-hidden />
         <Input
-          placeholder="Search exam types…"
+          placeholder={t("examinations.types.searchPlaceholder")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="pl-8"
-          aria-label="Search exam types"
+          aria-label={t("students.searchAria")}
         />
       </div>
 
@@ -169,9 +171,9 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
         </div>
       ) : filtered.length === 0 && data.length === 0 ? (
         <EmptyState
-          title="No exam types yet"
-          description="Create Midterm, Final, Quiz or Practical templates to start setting up exams."
-          action={{ label: "Add Exam Type", onClick: openCreate }}
+          title={t("examinations.types.emptyTitle")}
+          description={t("examinations.types.emptyDescription")}
+          action={{ label: t("examinations.types.add"), onClick: openCreate }}
         />
       ) : (
         <DataTable
@@ -179,9 +181,9 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
           columns={columns}
           getRowId={(t) => t.id}
           rowActions={[
-            { label: "Edit", icon: <Pencil size={14} />, onClick: openEdit },
+            { label: t("students.actionEdit"), icon: <Pencil size={14} />, onClick: openEdit },
             {
-              label: "Delete",
+              label: t("students.actionDelete"),
               icon: <Trash2 size={14} />,
               variant: "destructive",
               onClick: (t) => {
@@ -189,38 +191,38 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
               },
             },
           ]}
-          emptyTitle="No exam types found"
-          emptyDescription="No exam types match the current search."
+          emptyTitle={t("examinations.types.emptyTitle")}
+          emptyDescription={t("examinations.types.emptyDescription")}
         />
       )}
 
       <Dialog open={formOpen} onOpenChange={(open) => { if (!pending) { setFormOpen(open); if (!open) setEditing(null); } }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit exam type" : "Add exam type"}</DialogTitle>
+            <DialogTitle>{editing ? t("examinations.types.formEditTitle") : t("examinations.types.formAddTitle")}</DialogTitle>
             <DialogDescription>
-              {editing ? "Rename this type or change its default weight." : "Create a reusable exam template."}
+              {editing ? t("examinations.types.formEditDesc") : t("examinations.types.formAddDesc")}
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={(event) => void handleSave(event)}>
             <div className="space-y-2">
-              <label htmlFor="exam-type-name" className="text-sm font-medium">Name</label>
+              <label htmlFor="exam-type-name" className="text-sm font-medium">{t("examinations.types.formName")}</label>
               <Input
                 id="exam-type-name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Midterm"
+                placeholder={t("examinations.types.formNamePlaceholder")}
                 autoFocus
                 required
               />
             </div>
             <div className="space-y-2">
-              <label htmlFor="exam-type-weight" className="text-sm font-medium">Default weight (optional)</label>
+              <label htmlFor="exam-type-weight" className="text-sm font-medium">{t("examinations.types.formWeight")}</label>
               <Input
                 id="exam-type-weight"
                 value={weight}
                 onChange={(event) => setWeight(event.target.value)}
-                placeholder="e.g. 1"
+                placeholder={t("examinations.types.formWeightPlaceholder")}
                 inputMode="decimal"
               />
             </div>
@@ -229,10 +231,10 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
             ) : null}
             <DialogFooter className="gap-2 sm:gap-0">
               <Button type="button" variant="outline" onClick={() => setFormOpen(false)} disabled={pending}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={pending || !name.trim()}>
-                {pending ? "Saving…" : editing ? "Save changes" : "Create exam type"}
+                {pending ? t("common.saving") : editing ? t("students.saveChanges") : t("examinations.types.formSave")}
               </Button>
             </DialogFooter>
           </form>
@@ -247,15 +249,16 @@ export function ExamTypesTab({ initialData }: { initialData: ApiExamType[] }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete exam type?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {`"${deleteTarget?.name}" will be permanently deleted. Types used by exams cannot be deleted — remove or reassign those exams first.`}
+          <AlertDialogTitle>{t("examinations.types.dialogDeleteTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {`"${deleteTarget?.name}" ${t("examinations.types.dialogDeleteDesc")}`}
+
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDeleteTarget(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setDeleteTarget(null)}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void handleDelete()}>
-              {deletePending ? "Deleting…" : "Delete"}
+              {deletePending ? t("common.deleting") : t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -20,6 +20,7 @@ import { getExam, listExams, listExamRooms, assignExamRoom, removeExamRoom } fro
 import { listStudents } from "@/lib/api/students";
 import { studentFullName } from "@/lib/api/mappers";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 import type { ApiExam, ApiHall, ApiRoomAssignment, ApiStudent } from "@/lib/api/types";
 
 function hallRoomNumber(hallName: string): string | null {
@@ -35,6 +36,7 @@ function studentClassIds(student: ApiStudent): string[] {
 }
 
 export function RoomSeatingClient({ hallId }: { hallId: string }) {
+  const { t } = useI18n();
   const [hall, setHall] = React.useState<ApiHall | null>(null);
   const [exams, setExams] = React.useState<ApiExam[]>([]);
   const [students, setStudents] = React.useState<ApiStudent[]>([]);
@@ -162,9 +164,9 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
   if (!hall) {
     return (
       <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
-        <p className="font-medium">Room not found</p>
-        <Link href="/exams/rooms" className="mt-2 inline-block text-sm underline">
-          ← Back to rooms
+        <p className="font-medium">{t("exams.seating.notFound")}</p>
+        <Link href="/examinations/rooms" className="mt-2 inline-block text-sm underline">
+          {t("common.back")}
         </Link>
       </div>
     );
@@ -174,17 +176,17 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Examination Center · Room Wizard</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("exams.title")} · {t("exams.rooms.title")}</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">
             {hall.name}
             {hallRoomNumber(hall.name) ? (
               <span className="font-normal text-muted-foreground"> · Room №{hallRoomNumber(hall.name)}</span>
             ) : null}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Capacity {hall.capacity} · {hall.type}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("exams.rooms.capacity", { capacity: hall.capacity, type: hall.type })}</p>
         </div>
-        <Link href="/exams/rooms" className="text-sm text-muted-foreground hover:text-foreground">
-          ← Back to Rooms
+        <Link href="/examinations/rooms" className="text-sm text-muted-foreground hover:text-foreground">
+          {t("common.back")}
         </Link>
       </div>
 
@@ -196,17 +198,17 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Exam context</CardTitle>
-          <CardDescription>Seating is allocated per exam — this room sits students for the selected exam.</CardDescription>
+          <CardTitle className="text-sm">{t("exams.seating.examContext")}</CardTitle>
+          <CardDescription>{t("exams.seating.examContextDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           {exams.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No exams yet — create one in the Exam Wizard first.</p>
+            <p className="text-sm text-muted-foreground">{t("exams.seating.noExams")}</p>
           ) : (
             <div className="space-y-2">
               <Select value={examId} onValueChange={(v) => setExamId(v)}>
-                <SelectTrigger aria-label="Exam">
-                  <SelectValue placeholder="Select the exam…" />
+                <SelectTrigger aria-label={t("common.selectRow")}>
+                  <SelectValue placeholder={t("exams.seating.selectExam")} />
                 </SelectTrigger>
                 <SelectContent>
                   {exams.map((e) => (
@@ -218,7 +220,7 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
               </Select>
               {examId && assignment ? (
                 <p className="text-xs text-muted-foreground">
-                  Currently seated: {assignment.students?.length ?? 0} · seat order is alphabetical from the exam classes.
+                  {t("exams.seating.currentlySeated", { count: assignment.students?.length ?? 0 })}
                 </p>
               ) : null}
             </div>
@@ -230,11 +232,11 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-sm">Seating allocation</CardTitle>
+              <CardTitle className="text-sm">{t("exams.seating.seatingAllocation")}</CardTitle>
               <CardDescription>
                 {examClassIds
-                  ? "Students of the exam's classes are listed — check to seat, uncheck to unassign."
-                  : "Check students to seat them in this room; uncheck unassigns."}
+                  ? t("exams.seating.studentsListed")
+                  : t("exams.seating.checkStudents")}
               </CardDescription>
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -243,8 +245,8 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search students…"
-                  aria-label="Search students"
+                  placeholder={t("students.searchPlaceholder")}
+                  aria-label={t("students.searchAria")}
                   className="ps-8"
                 />
               </div>
@@ -260,7 +262,7 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
                     )
                   }
                 >
-                  Seat all
+                  {t("exams.seating.seatAll")}
                 </Button>
                 <Button
                   type="button"
@@ -269,7 +271,7 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
                   disabled={checkedIds.length === 0 || saving}
                   onClick={() => setCheckedIds([])}
                 >
-                  Clear
+                  {t("common.clear")}
                 </Button>
               </div>
             </div>
@@ -279,10 +281,10 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
           {shownStudents.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {!examId
-                ? "Select an exam to list the students sitting for it."
+                ? t("exams.seating.selectExamToList")
                 : students.length === 0
-                  ? "No active students found."
-                  : "No active students match the exam's classes."}
+                  ? t("exams.seating.noActiveStudents")
+                  : t("exams.seating.noMatchingStudents")}
             </p>
           ) : (
             <div className="max-h-96 space-y-1.5 overflow-y-auto pe-1">
@@ -309,7 +311,7 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
                     />
                     <span className="min-w-0 flex-1 truncate font-medium">{studentFullName(s)}</span>
                     <span className="text-xs text-muted-foreground">{s.roleNumber ?? "—"}</span>
-                    {already ? <Badge variant="secondary">Seated</Badge> : null}
+                    {already ? <Badge variant="secondary">{t("exams.seating.seated")}</Badge> : null}
                   </label>
                 );
               })}
@@ -327,8 +329,8 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {checkedIds.length} student(s) selected of {roster.length}
-              {examClassIds ? ` (students of ${examClassIds.length} class${examClassIds.length === 1 ? "" : "es"} sitting this exam)` : ""}.
+              {t("exams.seating.selectedCount", { selected: checkedIds.length, total: roster.length })}
+              {examClassIds ? ` (students of ${examClassIds.length} class${examClassIds.length === 1 ? "" : "es"} sitting this exam)` : ""}
             </p>
           )}
 
@@ -338,9 +340,7 @@ export function RoomSeatingClient({ hallId }: { hallId: string }) {
                 <>
                   <Loader2 size={14} className="animate-spin" aria-hidden /> Saving…
                 </>
-              ) : (
-                "Save seating"
-              )}
+              ) : t("exams.seating.saveSeating")}
             </Button>
           </div>
         </CardContent>

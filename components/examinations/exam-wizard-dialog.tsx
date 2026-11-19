@@ -35,6 +35,7 @@ import type {
   CreateExamSubjectPayload,
 } from "@/lib/api/types";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 type SubjectRow = CreateExamSubjectPayload & { label: string; classId: string; className: string };
 
@@ -57,6 +58,7 @@ export function ExamWizardDialog({
   error?: string;
   onSubmit: (payload: CreateExamPayload) => void;
 }) {
+  const { t } = useI18n();
   const [step, setStep] = React.useState(0);
   const [examTypeId, setExamTypeId] = React.useState("");
   const [name, setName] = React.useState("");
@@ -104,7 +106,7 @@ export function ExamWizardDialog({
     setLoadError("");
     listClasses({ page: 1, limit: 100 })
       .then((res) => setClasses(res.data))
-      .catch((cause) => setLoadError(academicErrorMessage(cause, "Unable to load classes")));
+      .catch((cause) => setLoadError(academicErrorMessage(cause, t("examinations.types.errorLoadFailed"))));
   }, [open ]);
 
   React.useEffect(() => {
@@ -173,10 +175,10 @@ export function ExamWizardDialog({
   const steps = [
     {
       id: "type",
-      label: "Type",
-      description: "Every exam is an instance of a reusable type.",
+      label: t("exams.wizard.step1"),
+      description: t("exams.wizard.step2"),
       validate: () => {
-        if (!examTypeId) return "Select an exam type.";
+        if (!examTypeId) return t("examinations.types.errorLoadFailed");
         if (!name.trim()) return "Give the exam a name.";
         return true;
       },

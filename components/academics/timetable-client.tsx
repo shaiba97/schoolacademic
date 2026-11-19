@@ -19,7 +19,17 @@ const TABS = [
   { id: "class" as const, label: "Class", icon: GraduationCap },
   { id: "teacher" as const, label: "Teacher", icon: Users },
   { id: "sport" as const, label: "Sport", icon: Activity },
+  { id: "room" as const, label: "Room", icon: Activity },
 ];
+
+function RoomTabPlaceholder() {
+  return (
+    <div className="rounded-lg border bg-card p-6 text-center">
+      <p className="text-sm font-medium">Room timetable view</p>
+      <p className="text-sm text-muted-foreground mt-2">Room-based timetable scheduling coming soon.</p>
+    </div>
+  );
+}
 
 type TabId = (typeof TABS)[number]["id"];
 
@@ -249,6 +259,7 @@ export function TimetableClient({
         ) : null}
 
         {tab === "sport" ? <SportWeekEditor classes={classes} /> : null}
+        {tab === "room" ? <RoomTabPlaceholder /> : null}
       </div>
     </div>
   );

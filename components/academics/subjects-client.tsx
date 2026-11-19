@@ -11,8 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { batchCreateSubjects, deleteSubject, listSubjects, updateSubject } from "@/lib/api/subjects";
 import type { ApiPaginated, ApiSubject, CreateSubjectPayload } from "@/lib/api/types";
 import { academicErrorMessage } from "./academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 export function SubjectsClient({ initialData, initialError = "" }: { initialData: ApiPaginated<ApiSubject>; initialError?: string }) {
+  const { t } = useI18n();
   const [data, setData] = React.useState(initialData);
   const [error, setError] = React.useState(initialError);
   const [loading, setLoading] = React.useState(false);
@@ -72,7 +74,7 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
       setFormOpen(false);
       setEditingSubject(null);
     } catch (cause) {
-      setFormError(academicErrorMessage(cause, "Unable to save subject"));
+      setFormError(academicErrorMessage(cause, t("academics.subjects.form.errorSaveFailed")));
     } finally {
       setPending(false);
     }
@@ -87,7 +89,7 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
       setData((current) => ({ ...current, total: Math.max(0, current.total - 1), data: current.data.filter((subject) => subject.id !== deleteId) }));
       setDeleteId(null);
     } catch (cause) {
-      setError(academicErrorMessage(cause, "Unable to delete subject"));
+      setError(academicErrorMessage(cause, t("academics.subjects.form.errorDeleteFailed")));
     } finally {
       setDeletePending(false);
     }
@@ -100,16 +102,16 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
       const refreshed = await listSubjects({ page: 1, limit: 100 });
       setData(refreshed);
     } catch (cause) {
-      setError(academicErrorMessage(cause, "Unable to load subjects"));
+      setError(academicErrorMessage(cause, t("academics.subjects.errorLoadFailed")));
     } finally {
       setLoading(false);
     }
   };
 
   const columns: Column<ApiSubject>[] = [
-    { id: "name", header: "Name", accessor: (subject) => <span className="font-medium">{subject.name}</span>, sortable: true },
-    { id: "department", header: "Department", accessor: (subject) => subject.department?.name ?? <span className="text-muted-foreground">—</span>, sortable: true },
-    { id: "classes", header: "Classes", accessor: (subject) => <span className="tabular-nums">{subject.counts?.classes ?? 0}</span> },
+    { id: "name", header: t("academics.subjects.colName"), accessor: (subject) => <span className="font-medium">{subject.name}</span>, sortable: true },
+    { id: "department", header: t("academics.subjects.colDepartment"), accessor: (subject) => subject.department?.name ?? <span className="text-muted-foreground">—</span>, sortable: true },
+    { id: "classes", header: t("academics.subjects.colClasses"), accessor: (subject) => <span className="tabular-nums">{subject.counts?.classes ?? 0}</span> },
   ];
 
   const defaults: SubjectRow[] = editingSubject
@@ -120,16 +122,16 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Subjects</h1>
-          <p className="text-sm text-muted-foreground">Subject catalog — needed before class-subject-teacher assignment.</p>
+          <h1 className="text-xl font-semibold">{t("academics.subjects.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("academics.subjects.subtitle")}</p>
         </div>
-        <Button type="button" onClick={openCreate} disabled={pending}><Plus size={16} /> New subject</Button>
+        <Button type="button" onClick={openCreate} disabled={pending}><Plus size={16} /> {t("academics.subjects.form.create")}</Button>
       </div>
 
       {error ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
           <span>{error}</span>
-          <Button type="button" variant="outline" size="sm" onClick={() => void retry()} disabled={loading}>Retry</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => void retry()} disabled={loading}>{t("common.retry")}</Button>
         </div>
       ) : null}
 
@@ -138,7 +140,7 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
           {[0, 1, 2].map((item) => <Skeleton key={item} className="h-12 w-full" />)}
         </div>
       ) : data.data.length === 0 ? (
-        <EmptyState title="No subjects yet" description="Create the first subject to start building the catalog." action={{ label: "New subject", onClick: openCreate }} />
+        <EmptyState title={t("academics.subjects.emptyTitle")} description={t("academics.subjects.emptyDescription")} action={{ label: t("academics.subjects.form.create"), onClick: openCreate }} />
       ) : (
         <DataTable
           data={data.data}
@@ -146,14 +148,14 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
           getRowId={(subject) => subject.id}
           searchKeys={["name"]}
           rowActions={[
-            { label: "Edit", icon: <Pencil size={14} />, onClick: openEdit },
-            { label: "Delete", icon: <Trash2 size={14} />, variant: "destructive", onClick: (subject) => { if (!pending) setDeleteId(subject.id); } },
+            { label: t("academics.subjects.actionEdit"), icon: <Pencil size={14} />, onClick: openEdit },
+            { label: t("academics.subjects.actionDelete"), icon: <Trash2 size={14} />, variant: "destructive", onClick: (subject) => { if (!pending) setDeleteId(subject.id); } },
           ]}
-          emptyTitle="No subjects found"
-          emptyDescription="No subject records are available."
+          emptyTitle={t("academics.subjects.emptyTitle")}
+          emptyDescription={t("academics.subjects.emptyDescription")}
         />
       )}
-      {loading && data.data.length > 0 ? <p role="status" className="text-xs text-muted-foreground">Refreshing subjects…</p> : null}
+      {loading && data.data.length > 0 ? <p role="status" className="text-xs text-muted-foreground">{t("academics.subjects.refreshing")}</p> : null}
 
       <SubjectDialog
         key={`${editingSubject?.id ?? "new"}-${formOpen ? "open" : "closed"}`}
@@ -169,14 +171,14 @@ export function SubjectsClient({ initialData, initialError = "" }: { initialData
       <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open && !deletePending) setDeleteId(null); }}>
 
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete subject?</AlertDialogTitle>
-            <AlertDialogDescription>This permanently deletes the subject and may affect class assignments.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDeleteId(null)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (!deletePending) void handleDelete(); }}>{deletePending ? "Deleting…" : "Delete"}</AlertDialogAction>
-          </AlertDialogFooter>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("academics.subjects.formEditTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("academics.subjects.formEditDesc")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => setDeleteId(null)}>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => { if (!deletePending) void handleDelete(); }}>{deletePending ? t("common.deleting") : t("common.delete")}</AlertDialogAction>
+        </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

@@ -22,6 +22,7 @@ import { listHalls } from "@/lib/api/halls";
 import { assignExamRoom, createExam } from "@/lib/api/exams";
 import { deleteStagedFile, uploadExamSample } from "@/lib/api/storage";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 import type { ApiAcademicYear, ApiClassSubject, ApiHall, ApiSchoolClass } from "@/lib/api/types";
 
 type StagedSample = { objectKey: string; originalName: string; size: number };
@@ -44,6 +45,7 @@ function trackLabel(c: ApiSchoolClass): string {
 
 export function CreateExamForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const cascade = useLevelGradeTrack();
 
   const [years, setYears] = React.useState<ApiAcademicYear[]>([]);
@@ -200,7 +202,7 @@ export function CreateExamForm() {
       setPreviewFiles((current) => ({ ...current, [cs.id]: null }));
       setPreviewError((current) => ({
         ...current,
-        [cs.id]: academicErrorMessage(cause, "The preview file could not be uploaded."),
+        [cs.id]: academicErrorMessage(cause, t("exams.create.errorPreview")),
       }));
     } finally {
       setPreviewBusy((current) => ({ ...current, [cs.id]: false }));
@@ -227,34 +229,34 @@ export function CreateExamForm() {
       return;
     }
     if (!name.trim()) {
-      setFormError("Exam name is required.");
+      setFormError(t("exams.create.errorExamName"));
       return;
     }
     if (!currentYear) {
-      setFormError("No active academic year — create one first.");
+      setFormError(t("exams.create.errorYear"));
       return;
     }
     if (!classId) {
-      setFormError("Select a class so subjects can be attached.");
+      setFormError(t("exams.create.errorClass"));
       return;
     }
     if (subjects.length === 0) {
-      setFormError("Select at least one subject for the exam.");
+      setFormError(t("exams.create.errorSubject"));
       return;
     }
     for (const s of subjects) {
       const max = Number(s.maxMarks);
       const pass = s.passMarks.trim() === "" ? null : Number(s.passMarks);
       if (!Number.isFinite(max) || max <= 0) {
-        setFormError(`Max marks for ${s.cs.subject?.name ?? "subject"} must be a positive number.`);
+        setFormError(t("exams.create.errorMaxMarks").replace("{subject}", s.cs.subject?.name ?? t("exams.results.colSubject")));
         return;
       }
       if (pass != null && (!Number.isFinite(pass) || pass < 0)) {
-        setFormError(`Pass marks for ${s.cs.subject?.name ?? "subject"} must be a number.`);
+        setFormError(t("exams.create.errorPassMarks").replace("{subject}", s.cs.subject?.name ?? t("exams.results.colSubject")));
         return;
       }
       if (pass != null && pass > max) {
-        setFormError(`Pass marks cannot exceed max marks for ${s.cs.subject?.name ?? "subject"}.`);
+        setFormError(t("exams.create.errorPassExceeds").replace("{subject}", s.cs.subject?.name ?? t("exams.results.colSubject")));
         return;
       }
     }
@@ -277,9 +279,9 @@ export function CreateExamForm() {
       for (const hallId of roomIdList) {
         await assignExamRoom(createdExam.id, { hallId }).catch(() => undefined);
       }
-      router.push(`/exams/${createdExam.id}`);
+      router.push(`/examinations/exam-setup/${createdExam.id}`);
     } catch (cause) {
-      setFormError(academicErrorMessage(cause, "The exam could not be created."));
+      setFormError(academicErrorMessage(cause, t("exams.create.errorExamCreated")));
       setPending(false);
     }
   }
@@ -300,22 +302,22 @@ export function CreateExamForm() {
       {/* Step 1 — identity */}
       <Card>
         <CardHeader>
-          <CardTitle>Exam identity</CardTitle>
-          <CardDescription>Name the exam and pick its level, grade, and class.</CardDescription>
+          <CardTitle>{t("exams.create.identityTitle")}</CardTitle>
+          <CardDescription>{t("exams.create.identityDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="exam-name">Exam name</Label>
+            <Label htmlFor="exam-name">{t("exams.create.formExamName")}</Label>
             <Input
               id="exam-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="First Term Final Examination"
+              placeholder={t("exams.create.formExamNamePlaceholder")}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label>Educational level</Label>
+            <Label>{t("exams.create.levelLabel")}</Label>
             <Select
               value={cascade.educationLevel}
               onValueChange={(v) => cascade.setEducationLevel(v as EducationLevel)}
@@ -324,14 +326,14 @@ export function CreateExamForm() {
               <SelectContent>
                 {EDUCATION_LEVELS.map((level) => (
                   <SelectItem key={level} value={level}>
-                    {level === "SECONDARY" ? "Secondary" : "Intermediate"}
+                    {level === "SECONDARY" ? t("exams.create.levelSecondary") : t("exams.create.levelIntermediate")}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Grade</Label>
+            <Label>{t("exams.create.gradeLabel")}</Label>
             <Select value={cascade.grade} onValueChange={(v) => cascade.setGrade(v)}>
               <SelectTrigger aria-label="Grade"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -345,9 +347,9 @@ export function CreateExamForm() {
           </div>
           {cascade.needsTrack ? (
             <div className="space-y-2">
-              <Label>Track</Label>
+              <Label>{t("exams.create.trackLabel")}</Label>
               <Select value={cascade.track ?? ""} onValueChange={(v) => cascade.setTrack(v)}>
-                <SelectTrigger aria-label="Track"><SelectValue placeholder="Select track…" /></SelectTrigger>
+                <SelectTrigger aria-label={t("exams.create.trackLabel")}><SelectValue placeholder={t("exams.create.trackPlaceholder")} /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ART">Art</SelectItem>
                   <SelectItem value="SCIENCE">Science</SelectItem>
@@ -356,16 +358,16 @@ export function CreateExamForm() {
             </div>
           ) : null}
           <div className="space-y-2">
-            <Label>Class</Label>
+            <Label>{t("exams.create.classLabel")}</Label>
             {availableClasses.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No classes registered for this level/grade yet.</p>
+              <p className="text-sm text-muted-foreground">{t("exams.create.noClasses")}</p>
             ) : (
               <Select value={classId} onValueChange={setClassId}>
-                <SelectTrigger aria-label="Class">
-                  <SelectValue placeholder={availableClasses.length === 1 ? "All classes of this grade" : "Select class…"} />
+                <SelectTrigger aria-label={t("exams.create.classLabel")}>
+                  <SelectValue placeholder={availableClasses.length === 1 ? t("exams.create.allClasses") : t("exams.create.selectClass")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">All classes of this grade (auto)</SelectItem>
+                  <SelectItem value="none">{t("exams.create.allClassesAuto")}</SelectItem>
                   {availableClasses.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.className}
@@ -384,9 +386,9 @@ export function CreateExamForm() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Subjects</CardTitle>
+              <CardTitle>{t("exams.create.subjectsTitle")}</CardTitle>
               <CardDescription>
-                Subjects are grouped per class — the same subject repeats for every class in the grade, and each class builds its own exam subject list.
+                {t("exams.create.subjectsDesc")}
               </CardDescription>
             </div>
             <label className="flex items-center gap-2 text-sm font-medium">
@@ -397,14 +399,14 @@ export function CreateExamForm() {
                 onChange={(e) => toggleAllSubjects(e.target.checked)}
                 disabled={classSubjects.length === 0}
               />
-              Select all
+              {t("exams.create.selectAll")}
             </label>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
           {classSubjects.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {classId ? "No subjects assigned to the class yet." : "Pick a class to list its subjects."}
+              {classId ? t("exams.create.noSubjectsClass") : t("exams.create.pickClass")}
             </p>
           ) : (
             subjectSourceClasses.map((c) => {
@@ -412,6 +414,7 @@ export function CreateExamForm() {
               if (list.length === 0) return null;
               const sectionSelected =
                 list.length > 0 && list.every((cs) => subjects.some((s) => s.cs.id === cs.id));
+              const selectedCount = list.filter((cs) => subjects.some((s) => s.cs.id === cs.id)).length;
               return (
                 <section key={c.id} className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
@@ -419,7 +422,7 @@ export function CreateExamForm() {
                       {c.className}
                       {trackLabel(c)}
                       <span className="text-xs font-normal text-muted-foreground">
-                        {list.filter((cs) => subjects.some((s) => s.cs.id === cs.id)).length}/{list.length} selected
+                        {selectedCount}/{list.length}                       {t("common.selected").replace("{count}", selectedCount.toString())}
                       </span>
                     </h3>
                     <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -429,7 +432,7 @@ export function CreateExamForm() {
                         checked={sectionSelected}
                         onChange={(e) => toggleClassSubjects(c.id, e.target.checked)}
                       />
-                      Select all for this class
+                      {t("exams.create.selectAllClass")}
                     </label>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7">
@@ -455,27 +458,27 @@ export function CreateExamForm() {
                     </label>
                     <p className="ms-6 flex items-center gap-1 text-[11px] text-muted-foreground">
                       <UserRound size={11} aria-hidden />
-                      {teacherDisplayName(cs) || "No teacher"}
+                      {teacherDisplayName(cs) || t("exams.create.noTeacher")}
                     </p>
                     {selected ? (
                       <div className="mt-2 space-y-2">
                         <div className="grid grid-cols-2 gap-1.5">
                           <div>
-                            <label htmlFor={`max-${cs.id}`} className="mb-0.5 block text-[10px] font-medium text-muted-foreground">
-                              Max
-                            </label>
+                              <label htmlFor={`max-${cs.id}`} className="mb-0.5 block text-[10px] font-medium text-muted-foreground">
+                                {t("exams.create.maxLabel")}
+                              </label>
                             <Input
                               id={`max-${cs.id}`}
                               inputMode="numeric"
                               value={selected.maxMarks}
                               onChange={(e) => updateSubject(cs.id, { maxMarks: e.target.value })}
                               className="h-7 px-2 text-xs"
-                              aria-label={`Max marks for ${cs.subject?.name ?? "subject"}`}
+                              aria-label={t("exams.create.errorMaxMarks").replace("{subject}", cs.subject?.name ?? t("exams.results.colSubject"))}
                             />
                           </div>
                           <div>
                             <label htmlFor={`pass-${cs.id}`} className="mb-0.5 block text-[10px] font-medium text-muted-foreground">
-                              Pass
+                              {t("exams.create.passLabel")}
                             </label>
                             <Input
                               id={`pass-${cs.id}`}
@@ -483,36 +486,36 @@ export function CreateExamForm() {
                               value={selected.passMarks}
                               onChange={(e) => updateSubject(cs.id, { passMarks: e.target.value })}
                               className="h-7 px-2 text-xs"
-                              aria-label={`Pass marks for ${cs.subject?.name ?? "subject"}`}
+                              aria-label={t("exams.create.errorPassMarks").replace("{subject}", cs.subject?.name ?? t("exams.results.colSubject"))}
                             />
                           </div>
                         </div>
                         <div className="border-t pt-1.5">
                           {previewBusy[cs.id] ? (
-                            <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                              <Loader2 size={11} className="animate-spin" aria-hidden /> Uploading preview…
-                            </p>
+                              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <Loader2 size={11} className="animate-spin" aria-hidden /> {t("exams.create.previewUploading")}
+                              </p>
                           ) : previewFiles[cs.id] ? (
                             <p className="flex min-w-0 items-center gap-1 text-[11px]">
                               <Paperclip size={11} className="shrink-0 text-muted-foreground" aria-hidden />
                               <span className="min-w-0 truncate">{previewFiles[cs.id]!.name}</span>
-                              <button
-                                type="button"
-                                className="ms-auto shrink-0 text-muted-foreground hover:text-destructive"
-                                onClick={() => clearSubjectPreview(cs.id)}
-                                aria-label={`Remove preview for ${cs.subject?.name ?? "subject"}`}
-                              >
+                                <button
+                                  type="button"
+                                  className="ms-auto shrink-0 text-muted-foreground hover:text-destructive"
+                                  onClick={() => clearSubjectPreview(cs.id)}
+                                  aria-label={t("exams.create.previewRemove")}
+                                >
                                 <X size={11} />
                               </button>
                             </p>
                           ) : (
                             <>
-                              <label
-                                htmlFor={`preview-${cs.id}`}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium hover:bg-muted/50"
-                              >
-                                <Upload size={11} aria-hidden /> Exam preview
-                              </label>
+                                <label
+                                  htmlFor={`preview-${cs.id}`}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium hover:bg-muted/50"
+                                >
+                                  <Upload size={11} aria-hidden /> {t("exams.create.preview")}
+                                </label>
                               <input
                                 id={`preview-${cs.id}`}
                                 type="file"
@@ -548,12 +551,12 @@ export function CreateExamForm() {
       {/* Step 3 — rooms */}
       <Card>
         <CardHeader>
-          <CardTitle>Exam rooms</CardTitle>
-          <CardDescription>Checkbox select one or more rooms — candidates are allocated across them.</CardDescription>
+          <CardTitle>{t("exams.create.roomsTitle")}</CardTitle>
+          <CardDescription>{t("exams.create.roomsDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           {rooms.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No rooms registered yet — create rooms in the Room Wizard first.</p>
+            <p className="text-sm text-muted-foreground">{t("exams.create.noRooms")}</p>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {rooms.map((r) => (
@@ -579,9 +582,9 @@ export function CreateExamForm() {
       </Card>
 
       {/* Sample file */}
-      <p className="text-xs text-muted-foreground">
-        Each selected subject can carry its own exam preview (PDF or image, max 10&nbsp;MB) — upload it in the subject's tile above.
-      </p>
+        <p className="text-xs text-muted-foreground">
+          {t("exams.create.previewHint")}
+        </p>
 
       {formError ? (
         <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
@@ -590,16 +593,16 @@ export function CreateExamForm() {
       ) : null}
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={() => router.push("/exams")} disabled={submitting}>
-          Cancel
+        <Button type="button" variant="outline" onClick={() => router.push("/examinations/exam-setup")} disabled={submitting}>
+          {t("common.cancel")}
         </Button>
         <Button type="submit" disabled={submitting}>
           {pending ? (
             <>
-              <Loader2 size={14} className="animate-spin" aria-hidden /> Creating exam…
+              <Loader2 size={14} className="animate-spin" aria-hidden /> {t("exams.create.creating")}
             </>
           ) : (
-            "Create exam"
+            t("exams.create.createExam")
           )}
         </Button>
       </div>

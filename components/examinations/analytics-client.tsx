@@ -66,7 +66,7 @@ export function AnalyticsClient() {
   }
 
   const examFromList = exams.find((e) => e.id === examId);
-  const examName = examFromList?.name ?? report?.examId ? "" : "";
+  const examName = examFromList?.name ?? "";
 
   const chartData = React.useMemo(
     () =>

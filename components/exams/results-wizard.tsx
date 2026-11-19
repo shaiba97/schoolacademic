@@ -30,6 +30,8 @@ import { listTenantResults } from "@/lib/api/students";
 import { enterSubjectMarks } from "@/lib/api/exams";
 import { studentFullName } from "@/lib/api/mappers";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
+type TFunc = ReturnType<typeof useI18n>["t"];
 import type { ApiExamType, ApiTenantResult } from "@/lib/api/types";
 
 const GRADE_CHOICE: Record<string, number[]> = {
@@ -100,6 +102,7 @@ function studentMatches(
 
 export function ResultsWizard() {
   const router = useRouter();
+  const { t } = useI18n();
   const [search, setSearch] = React.useState("");
   const [level, setLevel] = React.useState("");
   const [grade, setGrade] = React.useState("");
@@ -271,18 +274,18 @@ export function ResultsWizard() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Examination Center · Results Wizard</p>
-        <h1 className="mt-1 text-xl font-semibold tracking-tight">Results</h1>
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("exams.title")} · {t("exams.results.title")}</p>
+        <h1 className="mt-1 text-xl font-semibold tracking-tight">{t("exams.results.matrixTitle")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Matrix of obtained marks — students in rows, subjects in columns. Edit marks, view, or download the official result.
+          {t("exams.results.matrixDesc")}
         </p>
       </div>
 
       {/* Filter & search header */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Filters</CardTitle>
-          <CardDescription>Search students, then narrow by level, grade, and the exam or test they sat.</CardDescription>
+          <CardTitle className="text-sm">{t("exams.results.filtersTitle")}</CardTitle>
+          <CardDescription>{t("exams.results.filtersDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-56 flex-1">
@@ -290,18 +293,18 @@ export function ResultsWizard() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student full name…"
-              aria-label="Search student full name"
+              placeholder={t("exams.create.formExamNamePlaceholder")}
+              aria-label={t("students.searchAria")}
               className="ps-8"
             />
           </div>
           <div className="w-44">
             <Select value={assessmentTypeId} onValueChange={setAssessmentTypeId}>
-              <SelectTrigger aria-label="Exam or test" className="w-full">
-                <SelectValue placeholder="All exams & tests" />
+              <SelectTrigger aria-label={t("exams.wizard.examType")} className="w-full">
+                <SelectValue placeholder={t("common.selectAll")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All exams & tests</SelectItem>
+                <SelectItem value="all">{t("common.selectAll")}</SelectItem>
                 {examTypes.map((t) => (
                   <SelectItem key={t.id} value={t.id}>
                     {t.name}
@@ -312,8 +315,8 @@ export function ResultsWizard() {
           </div>
           <div className="w-40">
             <Select value={level} onValueChange={(v) => { setLevel(v); setGrade(""); }}>
-              <SelectTrigger aria-label="Educational level" className="w-full">
-                <SelectValue placeholder="Level" />
+              <SelectTrigger aria-label={t("students.filterLevelAria")} className="w-full">
+                <SelectValue placeholder={t("students.filterAllLevels")} />
               </SelectTrigger>
               <SelectContent>
                 {EDUCATION_LEVELS.map((l) => (
@@ -324,8 +327,8 @@ export function ResultsWizard() {
           </div>
           <div className="w-36">
             <Select value={grade} onValueChange={setGrade}>
-              <SelectTrigger aria-label="Grade" className="w-full">
-                <SelectValue placeholder="Grade" />
+              <SelectTrigger aria-label={t("students.filterGradeAria")} className="w-full">
+                <SelectValue placeholder={t("students.filterAllGrades")} />
               </SelectTrigger>
               <SelectContent>
                 {gradeChoices.map((g) => (
@@ -337,10 +340,10 @@ export function ResultsWizard() {
           <Button type="button" onClick={() => void loadResults()} disabled={loading}>
             {loading ? (
               <>
-                <Loader2 size={14} className="animate-spin" aria-hidden /> Refreshing…
+                <Loader2 size={14} className="animate-spin" aria-hidden /> {t("students.searching")}
               </>
             ) : (
-              "Refresh"
+              t("common.refresh")
             )}
           </Button>
         </CardContent>
@@ -368,7 +371,7 @@ export function ResultsWizard() {
               <Skeleton className="h-10 w-full" />
             </div>
           ) : groups.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No students match the current search and filters.</p>
+            <p className="text-sm text-muted-foreground">{t("exams.results.noResults")}</p>
           ) : (
             <div className="space-y-8">
               {groups.map((group) => (
@@ -376,30 +379,29 @@ export function ResultsWizard() {
                   <header className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold">{group.className}</h3>
                     <p className="text-xs text-muted-foreground">
-                      {group.rows.length} student{group.rows.length === 1 ? "" : "s"} ×{" "}
-                      {group.columns.length} subject{group.columns.length === 1 ? "" : "s"}
+                      {t("students.colStudent")}: {group.rows.length} × {t("exams.results.colSubject")}: {group.columns.length}
                     </p>
                   </header>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b text-xs uppercase tracking-wider text-muted-foreground">
-                          <th className="py-2 pe-3 text-start font-medium">Student</th>
+                          <th className="py-2 pe-3 text-start font-medium">{t("exams.results.colStudent")}</th>
                           {group.columns.map((c) => (
                             <th key={c.name} className="py-2 pe-3 align-bottom text-start font-medium">
                               <p className="whitespace-nowrap">{c.name}</p>
                               <p className="mt-0.5 whitespace-nowrap text-[10px] font-normal normal-case tracking-normal">
                                 {c.unmarked > 0 ? (
-                                  <span className="text-amber-600">{c.unmarked} unmarked</span>
+                                  <span className="text-amber-600">{c.unmarked} {t("exams.results.unmarked").replace("{count}", c.unmarked.toString())}</span>
                                 ) : (
                                   <span>
-                                    {c.submitted}/{group.rows.length} submitted
+                                    {c.submitted}/{group.rows.length} {t("exams.results.submittedCount").replace("{submitted}", c.submitted.toString()).replace("{total}", group.rows.length.toString())}
                                   </span>
                                 )}
                               </p>
                             </th>
                           ))}
-                          <th className="py-2 text-end font-medium">Actions</th>
+                          <th className="py-2 text-end font-medium">{t("exams.results.actions")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -441,14 +443,14 @@ export function ResultsWizard() {
                                     }
                                   />
                                   <DropdownMenuContent>
-                                    <DropdownMenuItem onClick={() => openEdit(group, row)}>Edit marks</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => openResult(group, row)}>View result</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => openEdit(group, row)}>{t("exams.results.editMarks")}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => openResult(group, row)}>{t("exams.results.viewResult")}</DropdownMenuItem>
                                     <DropdownMenuItem
-                                      onClick={() => router.push(`/exams/results/students/${row.student.id}`)}
+                                      onClick={() => router.push(`/examinations/marks-results/students/${row.student.id}`)}
                                     >
-                                      <Eye size={14} /> Performance report
+                                      <Eye size={14} /> {t("exams.results.performanceReport")}
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => openResult(group, row, true)}>Download result</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => openResult(group, row, true)}>{t("exams.results.downloadResult")}</DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>
                               </td>
@@ -456,7 +458,7 @@ export function ResultsWizard() {
                           );
                         })}
                         <tr>
-                          <td className="py-2 pe-3 font-medium">Total marks shown</td>
+                          <td className="py-2 pe-3 font-medium">{t("exams.results.totalMarksShown")}</td>
                           {group.columns.map((c) => (
                             <td key={c.name} className="py-2 pe-3 text-muted-foreground">
                               {group.rows.reduce((acc, row) => acc + (toNumber(row.bySubject.get(c.name)?.marks) ?? 0), 0)}
@@ -480,10 +482,9 @@ export function ResultsWizard() {
           {editTarget ? (
             <form onSubmit={(e) => void handleSaveMarks(e)}>
               <DialogHeader>
-                <DialogTitle>Edit marks</DialogTitle>
+                <DialogTitle>{t("exams.results.editMarksTitle")}</DialogTitle>
                 <DialogDescription>
-                  {studentFullName(editTarget.row.student)} · {editTarget.group.className} — updates are
-                  saved to this class's marks books.
+                  {t("exams.results.editMarksDesc").replace("{name}", studentFullName(editTarget.row.student)).replace("{className}", editTarget.group.className)}
                 </DialogDescription>
               </DialogHeader>
               <div className="my-4 space-y-3">
@@ -516,10 +517,10 @@ export function ResultsWizard() {
               ) : null}
               <DialogFooter className="gap-2 sm:gap-0">
                 <Button type="button" variant="outline" onClick={() => setEditTarget(null)} disabled={saving}>
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
                 <Button type="submit" disabled={saving}>
-                  {saving ? "Saving…" : "Save marks"}
+                  {saving ? t("exams.results.saving") : t("exams.results.saveMarks")}
                 </Button>
               </DialogFooter>
             </form>
@@ -533,14 +534,15 @@ export function ResultsWizard() {
           {resultTarget ? (
             <>
               <DialogHeader>
-                <DialogTitle>Official student result</DialogTitle>
+                <DialogTitle>{t("exams.results.officialResultTitle")}</DialogTitle>
                 <DialogDescription>
                   {assessmentTypeId === "all"
-                    ? "All exams & tests (latest mark per subject)"
+                    ? t("exams.results.officialResultDescAll")
                     : examTypes.find((t) => t.id === assessmentTypeId)?.name ?? "Selected assessment"}
                 </DialogDescription>
               </DialogHeader>
               <StudentOfficialResult
+                t={t}
                 row={resultTarget.row}
                 className={resultTarget.group.className}
                 assessmentLabel={
@@ -550,19 +552,19 @@ export function ResultsWizard() {
                 }
               />
               <DialogFooter className="justify-between gap-2 sm:justify-between print:hidden">
-                <Link
-                  href={`/exams/results/students/${resultTarget.row.student.id}`}
-                  className="text-sm font-medium hover:underline"
-                >
-                  View full performance report →
-                </Link>
-                <div className="flex gap-2">
-                  <Button type="button" variant="outline" onClick={() => setResultTarget(null)}>
-                    Close
-                  </Button>
-                  <Button type="button" onClick={() => window.print()}>
-                    Download / Print
-                  </Button>
+                  <Link
+                    href={`/examinations/marks-results/students/${resultTarget.row.student.id}`}
+                    className="text-sm font-medium hover:underline"
+                  >
+                    {t("exams.results.viewFullReport")}
+                  </Link>
+                  <div className="flex gap-2">
+                    <Button type="button" variant="outline" onClick={() => setResultTarget(null)}>
+                      {t("common.close")}
+                    </Button>
+                    <Button type="button" onClick={() => window.print()}>
+                      {t("exams.results.downloadPrint")}
+                    </Button>
                 </div>
               </DialogFooter>
             </>
@@ -574,10 +576,12 @@ export function ResultsWizard() {
 }
 
 function StudentOfficialResult({
+  t,
   row,
   className,
   assessmentLabel,
 }: {
+  t: TFunc;
   row: StudentRow;
   className: string;
   assessmentLabel: string;
@@ -596,18 +600,18 @@ function StudentOfficialResult({
   return (
     <div className="mt-2 space-y-3">
       <div className="grid gap-1 text-sm sm:grid-cols-2">
-        <p><span className="text-muted-foreground">Student: </span><span className="font-medium">{studentFullName(row.student)}</span></p>
-        <p><span className="text-muted-foreground">Roll No: </span><span className="font-medium">{row.student.roleNumber}</span></p>
-        <p><span className="text-muted-foreground">Class: </span><span className="font-medium">{className}</span></p>
-        <p><span className="text-muted-foreground">Assessment: </span><span className="font-medium">{assessmentLabel}</span></p>
+        <p><span className="text-muted-foreground">{t("exams.results.student")}: </span><span className="font-medium">{studentFullName(row.student)}</span></p>
+        <p><span className="text-muted-foreground">{t("exams.results.studentRollNo")}: </span><span className="font-medium">{row.student.roleNumber}</span></p>
+        <p><span className="text-muted-foreground">{t("exams.results.studentClass")}: </span><span className="font-medium">{className}</span></p>
+        <p><span className="text-muted-foreground">{t("exams.results.studentAssessment")}: </span><span className="font-medium">{assessmentLabel}</span></p>
       </div>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-xs uppercase tracking-wider text-muted-foreground">
-            <th className="py-2 pe-3 text-start font-medium">Subject</th>
-            <th className="py-2 pe-3 text-end font-medium">Max marks</th>
-            <th className="py-2 pe-3 text-end font-medium">Pass marks</th>
-            <th className="py-2 text-end font-medium">Obtained</th>
+            <th className="py-2 pe-3 text-start font-medium">{t("exams.results.colSubject")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{t("exams.results.subjectMax")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{t("exams.results.subjectPass")}</th>
+            <th className="py-2 text-end font-medium">{t("exams.results.obtained")}</th>
           </tr>
         </thead>
         <tbody>
@@ -625,7 +629,7 @@ function StudentOfficialResult({
             );
           })}
           <tr className="border-t-2">
-            <td className="py-2 pe-3 font-semibold">Total</td>
+            <td className="py-2 pe-3 font-semibold">{t("exams.results.total")}</td>
             <td className="py-2 pe-3 text-end font-semibold">{totalMax}</td>
             <td className="py-2 pe-3 text-end font-semibold">{totalPass}</td>
             <td className="py-2 text-end font-semibold">{totalObtained}</td>
@@ -635,15 +639,15 @@ function StudentOfficialResult({
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">Overall result:</span>
         {overallPassed === null ? (
-          <Badge variant="outline">Not determined</Badge>
+          <Badge variant="outline">{t("exams.results.notDetermined")}</Badge>
         ) : overallPassed ? (
-          <Badge variant="success">Pass</Badge>
+          <Badge variant="success">{t("exams.results.pass")}</Badge>
         ) : (
-          <Badge variant="destructive">Fail</Badge>
+          <Badge variant="destructive">{t("exams.results.fail")}</Badge>
         )}
         {totalMax > 0 ? (
           <span className="text-sm text-muted-foreground">
-            {Math.round((totalObtained / totalMax) * 1000) / 10}% overall
+            {Math.round((totalObtained / totalMax) * 1000) / 10}% {t("exams.results.overallPercent").replace("{percent}", Math.round((totalObtained / totalMax) * 1000).toString())}
           </span>
         ) : null}
       </div>

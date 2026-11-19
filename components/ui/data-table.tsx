@@ -5,6 +5,7 @@ import { Search, ChevronDown, ChevronUp, ChevronsUpDown, MoreHorizontal, Filter 
 import { Button } from "./button";
 import { Input } from "./input";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -57,6 +58,7 @@ export function DataTable<T>({
   emptyTitle = "No records",
   emptyDescription = "No data to display.",
 }: DataTableProps<T>) {
+  const { t } = useI18n();
   const [search, setSearch] = React.useState("");
   const [sort, setSort] = React.useState<{ id: string; dir: "asc" | "desc" } | null>(null);
   const [filters, setFilters] = React.useState<Record<string, string>>({});
@@ -114,10 +116,10 @@ export function DataTable<T>({
         <div className="flex flex-1 items-center gap-2 max-w-md">
           {searchKeys ? (
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-2.5 top-2.5 text-muted-foreground" aria-hidden />
+              <Search size={16} className="absolute start-2.5 top-2.5 text-muted-foreground" aria-hidden />
               <Input
-                aria-label="Search"
-                placeholder="Search…"
+                aria-label={t("common.search")}
+                placeholder={t("common.search") + "…"}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -153,7 +155,7 @@ export function DataTable<T>({
         </div>
         <div className="flex items-center gap-2">
           {bulkActions && selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground mr-1">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{t("common.selected", { count: selected.size })}</span>
           ) : null}
           {bulkActions?.map((a) => (
             <Button key={a.label} variant="outline" size="sm" disabled={selected.size === 0} onClick={() => a.onClick(data.filter((r) => selected.has(getRowId(r))))}>
@@ -174,10 +176,10 @@ export function DataTable<T>({
           <thead className="bg-muted/50 text-muted-foreground">
             <tr>
               {bulkActions ? (
-                <th className="w-10 px-4 py-2">
+                <th className="pe-4 py-2">
                   <input
                     type="checkbox"
-                    aria-label="Select all"
+                    aria-label={t("common.selectAll")}
                     checked={allSelected}
                     onChange={(e) => {
                       const next = new Set(selected);
@@ -189,7 +191,7 @@ export function DataTable<T>({
                 </th>
               ) : null}
               {columns.map((col) => (
-                <th key={col.id} aria-sort={sort?.id === col.id ? (sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cn("px-4 py-2.5 text-left font-medium whitespace-nowrap", col.className)}>
+                <th key={col.id} aria-sort={sort?.id === col.id ? (sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cn("ps-4 py-2.5 text-start font-medium whitespace-nowrap", col.className)}>
                   {col.sortable ? (
                     <button onClick={() => toggleSort(col.id)} className="inline-flex items-center gap-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded">
                       {col.header}
@@ -208,7 +210,7 @@ export function DataTable<T>({
                   )}
                 </th>
               ))}
-              {rowActions ? <th className="w-10 px-4 py-2 text-right">Actions</th> : null}
+              {rowActions ? <th className="pe-4 py-2 text-end">{t("common.rowActions")}</th> : null}
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -216,8 +218,8 @@ export function DataTable<T>({
               <tr>
                 <td colSpan={columns.length + (bulkActions ? 1 : 0) + (rowActions ? 1 : 0)} className="px-4 py-12 text-center">
                   <div role="status" className="flex flex-col items-center gap-1">
-                    <p className="font-medium text-sm">{emptyTitle}</p>
-                    <p className="text-sm text-muted-foreground">{emptyDescription}</p>
+                    <p className="font-medium text-sm">{emptyTitle || t("common.noRecords")}</p>
+                    <p className="text-sm text-muted-foreground">{emptyDescription || t("common.noRecords")}</p>
                   </div>
                 </td>
               </tr>
@@ -265,12 +267,12 @@ export function DataTable<T>({
                       </td>
                     ))}
                     {rowActions ? (
-                      <td className="px-4 py-2 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td className="pe-4 py-2 text-end" onClick={(e) => e.stopPropagation()}>
                         <div className="relative inline-block">
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label="Row actions"
+                            aria-label={t("common.rowActions")}
                             aria-expanded={openMenu === id}
                             onClick={() => setOpenMenu((p) => (p === id ? null : id))}
                           >
@@ -313,14 +315,14 @@ export function DataTable<T>({
       {/* Pagination */}
       <div className="flex items-center justify-between p-4 border-t text-sm">
         <span className="text-muted-foreground">
-          {filtered.length} result{filtered.length !== 1 ? "s" : ""} · Page {page + 1} of {totalPages}
+          {filtered.length} {filtered.length !== 1 ? t("common.results") + "s" : t("common.results")} · {t("common.pageOf", { page: page + 1, totalPages })}
         </span>
         <div className="flex gap-1">
           <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
-            Previous
+            {t("common.previous")}
           </Button>
           <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}>
-            Next
+            {t("common.next")}
           </Button>
         </div>
       </div>

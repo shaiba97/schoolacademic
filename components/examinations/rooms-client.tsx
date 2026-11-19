@@ -191,12 +191,12 @@ export function RoomsClient() {
                       {classScoped ? (
                         <div className="flex items-center gap-2">
                           <Badge variant="muted">{cls}</Badge>
-                          <Link href={`/exams/rooms/${h.id}`} className="text-sm font-medium hover:underline">
+                          <Link href={`/examinations/rooms/${h.id}`} className="text-sm font-medium hover:underline">
                             Room {roomNo}
                           </Link>
                         </div>
                       ) : (
-                        <Link href={`/exams/rooms/${h.id}`} className="text-sm font-medium hover:underline">
+                        <Link href={`/examinations/rooms/${h.id}`} className="text-sm font-medium hover:underline">
                           {h.name}
                         </Link>
                       )}
@@ -204,8 +204,8 @@ export function RoomsClient() {
                         Capacity {h.capacity} · {h.type}{classScoped ? ` · ${cls}` : ""}
                       </p>
                     </div>
-                    <Link
-                      href={`/exams/rooms/${h.id}`}
+                      <Link
+                      href={`/examinations/rooms/${h.id}`}
                       className="text-xs font-medium text-primary hover:underline"
                     >
                       Manage seating →
@@ -245,7 +245,7 @@ export function RoomsClient() {
               {assignedExams.map((e) => (
                 <div key={e.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                   <div className="flex-1 min-w-0">
-                    <Link href={`/exams/${e.id}`} className="text-sm font-medium hover:underline">
+                    <Link href={`/examinations/exam-setup/${e.id}`} className="text-sm font-medium hover:underline">
                       {e.name}
                     </Link>
                   </div>

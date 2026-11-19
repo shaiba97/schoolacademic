@@ -345,7 +345,7 @@ export function StudentsAllClient({ initialData, initialError }: { initialData: 
           columns={columns}
           getRowId={(student) => student.id}
           onRowClick={(student) => router.push(`/students/all/${student.id}`)}
-          bulkActions={[{ label: t("students.bulkPromote"), icon: <TrendingUp size={14} />, onClick: (rows) => router.push(`/promotion/promote?students=${encodeURIComponent(rows.map((row) => row.id).join(","))}`) }]}
+          bulkActions={[{ label: t("students.bulkPromote"), icon: <TrendingUp size={14} />, onClick: (rows) => router.push(`/students/graduations?students=${encodeURIComponent(rows.map((row) => row.id).join(","))}`) }]}
           pageSize={50}
           emptyTitle={t("students.emptyFoundTitle")}
           emptyDescription={t("students.emptyFoundDescription")}

@@ -10,6 +10,7 @@ import { listClasses } from "@/lib/api/classes";
 import type { ApiPaginated, ApiSchoolClass } from "@/lib/api/types";
 import { academicErrorMessage } from "./academic-utils";
 import { GRADES, gradeDetailHref, type GradeKey } from "./grade-keys";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 type GradeRow = GradeKey & { classes: number; students: number; capacity: number };
 
@@ -21,6 +22,7 @@ export function GradesClient({
   initialError?: string;
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [data, setData] = React.useState(initialData);
   const [error, setError] = React.useState(initialError);
   const [loading, setLoading] = React.useState(false);
@@ -48,7 +50,7 @@ export function GradesClient({
     try {
       setData(await listClasses({ page: 1, limit: 100 }));
     } catch (cause) {
-      setError(academicErrorMessage(cause, "Unable to load grades"));
+      setError(academicErrorMessage(cause, t("academics.grades.errorLoadFailed")));
     } finally {
       setLoading(false);
     }
@@ -57,13 +59,13 @@ export function GradesClient({
   const columns: Column<GradeRow>[] = [
     {
       id: "grade",
-      header: "Grade",
+      header: t("academics.grades.colGrade"),
       accessor: (row) => <span className="font-medium">{row.label}</span>,
       sortable: true,
     },
     {
       id: "level",
-      header: "Education Level",
+      header: t("academics.grades.colLevel"),
       accessor: (row) => (
         <Badge variant={row.level === "SECONDARY" ? "secondary" : "info"}>{row.level}</Badge>
       ),
@@ -71,19 +73,19 @@ export function GradesClient({
     },
     {
       id: "classes",
-      header: "Classes",
+      header: t("academics.grades.colClasses"),
       accessor: (row) => <span className="tabular-nums">{row.classes}</span>,
       sortable: true,
     },
     {
       id: "students",
-      header: "Students",
+      header: t("academics.grades.colStudents"),
       accessor: (row) => <span className="tabular-nums">{row.students}</span>,
       sortable: true,
     },
     {
       id: "capacity",
-      header: "Capacity",
+      header: t("academics.grades.colCapacity"),
       accessor: (row) => <span className="tabular-nums">{row.capacity || "—"}</span>,
       sortable: true,
     },
@@ -92,9 +94,9 @@ export function GradesClient({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">Grades</h1>
+        <h1 className="text-xl font-semibold">{t("academics.grades.title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Every grade across both levels — open one to manage its classes.
+          {t("academics.grades.subtitle")}
         </p>
       </div>
 
@@ -115,8 +117,8 @@ export function GradesClient({
           columns={columns}
           getRowId={(row) => `${row.level}-${row.grade}`}
           onRowClick={(row) => router.push(gradeDetailHref(row.level, row.grade))}
-          emptyTitle="No grades found"
-          emptyDescription="Grades are derived from the class structure."
+          emptyTitle={t("academics.grades.emptyTitle")}
+          emptyDescription={t("academics.grades.emptyDescription")}
         />
       )}
     </div>

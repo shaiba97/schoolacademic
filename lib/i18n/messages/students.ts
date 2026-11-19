@@ -40,6 +40,8 @@ export const en = {
   "students.colStatus": "Status",
   "students.colJoined": "Joined",
   "students.colActions": "Actions",
+  "students.relationship": "Relationship",
+  "students.colRelationship": "Primary",
   "students.trackScience": "Science",
   "students.trackArt": "Art",
   "students.ariaStudentActions": "Student actions for {name}",
@@ -48,6 +50,7 @@ export const en = {
   "students.actionEdit": "Edit",
   "students.actionArchive": "Archive",
   "students.actionFire": "Fire",
+  "students.profile.gender": "Gender",
   "students.actionPostpone": "Postpone",
   "students.actionDelete": "Delete",
   "students.actionPrint": "Print…",
@@ -197,6 +200,85 @@ export const en = {
   "students.validation.formerSchoolRequired": "Former school name required when transferred",
   "students.validation.transferFileRequired": "Transfer result file required when transferred",
   "students.validation.generic": "Validation error",
+
+  "students.tabProfile": "Profile",
+  "students.tabEnrollments": "Enrollments",
+  "students.tabGuardians": "Guardians",
+  "students.tabPerformances": "Performances",
+  "students.tabAttendance": "Attendance",
+  "students.tabDocuments": "Documents",
+
+  "students.backToStudents": "Back to Students",
+
+  "students.noEnrollments": "No enrollments",
+  "students.noEnrollmentsDesc": "Enrollments are managed through the enrollment flow.",
+  "students.readOnlyEnrollments": "Read-only history — enrollment changes happen through the enrollment flow.",
+
+  "students.noGuardiansLinked": "No guardians linked",
+  "students.noGuardiansDesc": "Add the father, mother, or another guardian. The first guardian added becomes the primary contact.",
+  "students.linkExistingGuardian": "Link existing guardian",
+  "students.createNewGuardian": "Create new guardian",
+  "students.searchByNameOrPhone": "Search by name or phone",
+  "students.linkGuardian": "Link guardian",
+  "students.addGuardian": "Add guardian",
+  "students.editGuardian": "Edit guardian",
+  "students.removeGuardian": "Remove guardian",
+  "students.alsoGuardianOf": "Also guardian of: {names}",
+  "students.setPrimary": "Set primary",
+
+  "students.noResults": "No results",
+  "students.resultsDesc": "Exam results appear here once published (major exams) or submitted (casual quizzes).",
+
+  "students.noVisibleResults": "No visible results",
+  "students.visibleResultsDesc": "Results exist but none are published yet. Drafts never show here.",
+
+  "students.resultTypeMajor": "Major",
+  "students.resultTypeCasual": "Casual",
+
+  "students.noAttendance": "No attendance yet",
+  "students.attendanceDesc": "Attendance appears here once sessions are marked for this student's classes.",
+
+  "students.attendanceRate": "Attendance rate",
+  "students.daysAbsent": "Days absent",
+  "students.daysLate": "Days late",
+  "students.sessionsRecorded": "Sessions recorded",
+
+  "students.present": "Present",
+  "students.absent": "Absent",
+  "students.late": "Late",
+  "students.excused": "Excused",
+
+  "students.prevMonth": "← Prev",
+  "students.today": "Today",
+  "students.nextMonth": "Next →",
+
+  "students.noHallTickets": "No hall tickets",
+  "students.hallTicketsDesc": "Generate seat assignments for printing.",
+
+  "students.documents.titleProfileImage": "Profile image",
+  "students.documents.titleNationalNumber": "National number",
+  "students.documents.titleNationalCard": "National card",
+  "students.documents.titlePassport": "Passport",
+
+  "students.documents.notProvided": "Not provided",
+  "students.documents.requiredNotProvided": "Required — not provided",
+
+  "students.documents.view": "View",
+
+  "students.studentActions": "Student Actions",
+  "students.admissionActions": "Admission Actions",
+
+  "students.viewAdmission": "View",
+  "students.printAdmission": "Print…",
+  "students.downloadAdmission": "Download…",
+
+  "students.viewResult": "View",
+  "students.saveChanges": "Save changes",
+  "students.close": "Close",
+  "students.printSeating": "Print",
+  "students.downloadPdf": "Download PDF",
+
+  "students.downloadOpensPrintDialog": "Download opens the print dialog — choose \"Save as PDF\".",
 } as const;
 
 export const ar: Record<keyof typeof en, string> = {
@@ -241,6 +323,8 @@ export const ar: Record<keyof typeof en, string> = {
   "students.colStatus": "الحالة",
   "students.colJoined": "انضم",
   "students.colActions": "الإجراءات",
+  "students.relationship": "العلاقة",
+  "students.colRelationship": "رئيسي",
   "students.trackScience": "علمي",
   "students.trackArt": "أدبي",
   "students.ariaStudentActions": "إجراءات الطالب: {name}",
@@ -254,6 +338,7 @@ export const ar: Record<keyof typeof en, string> = {
   "students.actionPrint": "طباعة…",
   "students.actionDownload": "تنزيل…",
   "students.bulkPromote": "ترقية مجمعة",
+  "students.profile.gender": "الجنس",
   "students.graduationsTitle": "التخريج",
   "students.graduationsDescription": "ضع علامة على الطلاب المؤهلين كخريجين وأكمل التسجيلات النشطة.",
   "students.errorGraduateFailed": "تعذر تخريج الطالب",
@@ -398,4 +483,83 @@ export const ar: Record<keyof typeof en, string> = {
   "students.validation.formerSchoolRequired": "اسم المدرسة السابقة مطلوب عند النقل",
   "students.validation.transferFileRequired": "ملف نتيجة النقل مطلوب عند النقل",
   "students.validation.generic": "خطأ في التحقق",
+
+  "students.tabProfile": "الملف",
+  "students.tabEnrollments": "التسجيلات",
+  "students.tabGuardians": "أولياء الأمور",
+  "students.tabPerformances": "النتائج",
+  "students.tabAttendance": "الحضور",
+  "students.tabDocuments": "الوثائق",
+
+  "students.backToStudents": "العودة إلى الطلاب",
+
+  "students.noEnrollments": "لا توجد تسجيلات",
+  "students.noEnrollmentsDesc": "تُدار التسجيلات من خلال تدفق القبول.",
+  "students.readOnlyEnrollments": "تاريخ مقروء فقط — تغييرات القيد تحدث من خلال تدفق القبول.",
+
+  "students.noGuardiansLinked": "لا توجد أولياء أمور مُعينين",
+  "students.noGuardiansDesc": "أضف الأب أو الأم أو أحد أولياء الأمور. يصبح أول أحد تم إنشاؤه كولي أم. مُعين.",
+  "students.linkExistingGuardian": "ربط أولياء موجودين",
+  "students.createNewGuardian": "إنشاء أولياء جدد",
+  "students.searchByNameOrPhone": "البحث باسم أو رقم الهاتف",
+  "students.linkGuardian": "ربط أولياء",
+  "students.addGuardian": "إضافة أولياء",
+  "students.editGuardian": "تعديل أولياء",
+  "students.removeGuardian": "إزالة أولياء",
+  "students.alsoGuardianOf": "كليّ أولياء لـ: {names}",
+  "students.setPrimary": "تعيين كولي أم",
+
+  "students.noResults": "لا توجد نتائج",
+  "students.resultsDesc": "تظهر النتائج هنا بعد النشر (الامتحانات الرئيسية) أو إدخال النتائج (الاختبارات التجريبية).",
+
+  "students.noVisibleResults": "لا توجد نتائج مرئية",
+  "students.visibleResultsDesc": "توجد نتائج لكن لا أي نتائج منشورة بعد. المسودات لا تظهر أبداً هنا.",
+
+  "students.resultTypeMajor": "رئيسي",
+  "students.resultTypeCasual": "تجريبي",
+
+  "students.noAttendance": "لا يوجد حضور",
+  "students.attendanceDesc": "يظهر الحضور هنا بعد تحديد الجلسات لفصول هذا الطالب.",
+
+  "students.attendanceRate": "نسبة الحضور",
+  "students.daysAbsent": "أيام الغياب",
+  "students.daysLate": "أيام التأخر",
+  "students.sessionsRecorded": "الجلسات المسجلة",
+
+  "students.present": "حاضر",
+  "students.absent": "غائب",
+  "students.late": "متأخر",
+  "students.excused": "معفى",
+
+  "students.prevMonth": "السابق ←",
+  "students.today": "اليوم",
+  "students.nextMonth": "التالي →",
+
+  "students.noHallTickets": "لا توجد بطاقات امتحان",
+  "students.hallTicketsDesc": "ولد ترتيب المقاعد للطباعة.",
+
+  "students.documents.titleProfileImage": "صورة الملف الشخصي",
+  "students.documents.titleNationalNumber": "الرقم الوطني",
+  "students.documents.titleNationalCard": "البطاقة الوطنية",
+  "students.documents.titlePassport": "جواز السفر",
+
+  "students.documents.notProvided": "غير مُقدم",
+  "students.documents.requiredNotProvided": "مطلوب — غير مُقدم",
+
+  "students.documents.view": "عرض",
+
+  "students.studentActions": "إجراءات الطالب",
+  "students.admissionActions": "إجراءات القبول",
+
+  "students.viewAdmission": "عرض",
+  "students.printAdmission": "طباعة…",
+  "students.downloadAdmission": "تنزيل…",
+
+  "students.viewResult": "عرض",
+  "students.saveChanges": "حفظ التغييرات",
+  "students.close": "إغلاق",
+  "students.printSeating": "طباعة",
+  "students.downloadPdf": "تنزيل PDF",
+
+  "students.downloadOpensPrintDialog": "يفتح التنزيل مربع حوار الطباعة — اختر \"حفظ كملف PDF\".",
 };

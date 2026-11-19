@@ -1,6 +1,6 @@
 import { TimetableClient } from "@/components/academics/timetable-client";
 
-const allowedTabs = new Set(["class", "teacher", "sport"]);
+const allowedTabs = new Set(["class", "teacher", "sport", "room"]);
 
 export default async function TimetablesPage({
   searchParams,

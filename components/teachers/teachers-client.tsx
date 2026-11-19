@@ -231,7 +231,7 @@ export function TeachersClient({ initialData, departments = [], initialError = "
     },
     {
       id: "status",
-      header: "Status",
+      header: t("teachers.colStatus"),
       accessor: (teacher) => <Badge variant={teacher.status === "ACTIVE" ? "success" : "muted"}>{teacher.status}</Badge>,
       sortable: true,
     },

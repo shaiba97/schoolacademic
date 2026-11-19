@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, AlertCircle } from "lucide-react";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/locale-provider";
 
 export type StepDef = {
   id: string;
@@ -25,6 +26,7 @@ export function Stepper({
   onComplete: () => void;
   children: (active: number) => React.ReactNode;
 }) {
+  const { t } = useI18n();
   const [attempted, setAttempted] = React.useState<Set<number>>(new Set());
 
   function safeValidate(validate?: () => boolean | string): boolean | string | true {
@@ -66,7 +68,7 @@ export function Stepper({
     <div className="rounded-xl border bg-card">
       {/* Header */}
       <div className="border-b p-4">
-        <ol className="flex flex-wrap gap-2" aria-label="Progress">
+        <ol className="flex flex-wrap gap-2" aria-label={t("common.progress")}>
           {steps.map((s, i) => {
             const isActive = i === active;
             const isDone = i < active;
@@ -92,7 +94,7 @@ export function Stepper({
                   </span>
                   {s.label}
                 </button>
-                {i < steps.length - 1 ? <span className="hidden sm:inline text-muted-foreground/40 text-xs" aria-hidden>·</span> : null}
+                {i < steps.length - 1 ? <span className="hidden sm:inline text-muted-foreground/40 text-xs" aria-hidden>{t("common.next")}</span> : null}
               </li>
             );
           })}
@@ -114,9 +116,9 @@ export function Stepper({
       {/* Footer */}
       <div className="flex justify-between p-4 border-t bg-muted/30 rounded-b-xl">
         <Button variant="outline" disabled={active === 0} onClick={() => onStepChange(active - 1)}>
-          Back
+          {t("common.previous")}
         </Button>
-        <Button onClick={next}>{active === steps.length - 1 ? "Submit" : "Next"}</Button>
+        <Button onClick={next}>{active === steps.length - 1 ? t("common.submit") : t("common.next")}</Button>
       </div>
     </div>
   );
