@@ -105,7 +105,7 @@ function MenuButton({
             className="fixed inset-0 z-10 cursor-default"
             onClick={() => close(false)}
           />
-          <div role="menu" aria-label={label} className="absolute right-0 z-20 mt-1 min-w-[190px] rounded-lg border bg-popover p-1 shadow-md">
+          <div role="menu" aria-label={label} className="absolute end-0 z-20 mt-1 min-w-[190px] rounded-lg border bg-popover p-1 shadow-md rtl:absolute rtl:start-0">
             {items.map((item, index) => (
               <button
                 key={item.label}
@@ -120,7 +120,7 @@ function MenuButton({
                 }}
                 onKeyDown={(event) => onItemKeyDown(event, index, items.length)}
                 className={cn(
-                  "relative flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-muted focus:bg-muted",
+                  "relative flex w-full items-center gap-2 rounded-md ps-2 py-1.5 text-sm outline-none hover:bg-muted focus:bg-muted rtl:pe-2",
                   item.destructive ? "text-destructive" : "",
                 )}
               >
@@ -291,8 +291,8 @@ export function StudentsAllClient({ initialData, initialError }: { initialData: 
 
       <form className="flex flex-col gap-2 sm:flex-row sm:flex-wrap" onSubmit={(event) => { event.preventDefault(); void load(1); }}>
         <div className="relative flex-1 max-w-sm">
-          <Search size={16} className="absolute left-2.5 top-2.5 text-muted-foreground" aria-hidden />
-          <Input placeholder={t("students.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} className="pl-8" aria-label={t("students.searchAria")} />
+          <Search size={16} className="absolute start-2.5 top-2.5 text-muted-foreground rtl:end-2.5" aria-hidden />
+          <Input placeholder={t("students.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} className="ps-8 rtl:pe-8" aria-label={t("students.searchAria")} />
         </div>
         <Button type="submit" disabled={loading}>{loading ? t("students.searching") : t("students.searchLabel")}</Button>
         {search ? <Button type="button" variant="ghost" onClick={() => { setSearch(""); void load(1); }}>{t("students.clear")}</Button> : null}

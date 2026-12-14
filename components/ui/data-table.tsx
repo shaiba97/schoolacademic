@@ -125,7 +125,7 @@ export function DataTable<T>({
                   setSearch(e.target.value);
                   setPage(0);
                 }}
-                className="pl-8"
+                className="ps-8 rtl:pe-8"
               />
             </div>
           ) : null}
@@ -191,7 +191,7 @@ export function DataTable<T>({
                 </th>
               ) : null}
               {columns.map((col) => (
-                <th key={col.id} aria-sort={sort?.id === col.id ? (sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cn("ps-4 py-2.5 text-start font-medium whitespace-nowrap", col.className)}>
+                <th key={col.id} aria-sort={sort?.id === col.id ? (sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cn("ps-4 py-2.5 text-start font-medium whitespace-nowrap rtl:text-end", col.className)}>
                   {col.sortable ? (
                     <button onClick={() => toggleSort(col.id)} className="inline-flex items-center gap-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded">
                       {col.header}
@@ -210,13 +210,13 @@ export function DataTable<T>({
                   )}
                 </th>
               ))}
-              {rowActions ? <th className="pe-4 py-2 text-end">{t("common.rowActions")}</th> : null}
+              {rowActions ? <th className="pe-4 py-2 text-end rtl:text-start">{t("common.rowActions")}</th> : null}
             </tr>
           </thead>
           <tbody className="divide-y">
             {paged.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + (bulkActions ? 1 : 0) + (rowActions ? 1 : 0)} className="px-4 py-12 text-center">
+                <td colSpan={columns.length + (bulkActions ? 1 : 0) + (rowActions ? 1 : 0)} className="px-4 py-12 text-center rtl:text-right">
                   <div role="status" className="flex flex-col items-center gap-1">
                     <p className="font-medium text-sm">{emptyTitle || t("common.noRecords")}</p>
                     <p className="text-sm text-muted-foreground">{emptyDescription || t("common.noRecords")}</p>
@@ -267,7 +267,7 @@ export function DataTable<T>({
                       </td>
                     ))}
                     {rowActions ? (
-                      <td className="pe-4 py-2 text-end" onClick={(e) => e.stopPropagation()}>
+                      <td className="pe-4 py-2 text-end rtl:text-start" onClick={(e) => e.stopPropagation()}>
                         <div className="relative inline-block">
                           <Button
                             variant="ghost"
@@ -279,7 +279,7 @@ export function DataTable<T>({
                             <MoreHorizontal size={16} />
                           </Button>
                           {openMenu === id ? (
-                            <div className="absolute right-0 z-10 mt-1 min-w-[160px] rounded-lg border bg-popover p-1 shadow-md">
+                            <div className="absolute end-0 z-10 mt-1 min-w-[160px] rounded-lg border bg-popover p-1 shadow-md rtl:absolute rtl:start-0">
                               {rowActions.map((a, actionIndex) => {
                                 const actionLabel = typeof a.label === "function" ? a.label(row) : a.label;
                                 const actionIcon = typeof a.icon === "function" ? a.icon(row) : a.icon;
@@ -291,7 +291,7 @@ export function DataTable<T>({
                                       a.onClick(row);
                                     }}
                                     className={cn(
-                                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted text-left",
+                                      "flex w-full items-center gap-2 rounded-md ps-2 py-1.5 text-sm hover:bg-muted text-start rtl:pe-2",
                                       a.variant === "destructive" ? "text-destructive" : undefined,
                                     )}
                                   >
