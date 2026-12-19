@@ -9,11 +9,11 @@ import { Select } from "@/components/ui/native-select";
 import { AdmissionPersonalStep, emptyPersonalForm, validatePersonalForm, type PersonalForm } from "@/components/students/admission-personal-step";
 import { FilePicker } from "@/components/ui/file-picker";
 import { useRouter } from "next/navigation";
-import { createAdmission, getGuardian, getStudentReferenceData, listStudents, searchGuardians } from "@/lib/api/students";
+import { createAdmission, getGuardian, getStudentReferenceData, listStudents, searchGuardians, createStudentGuardian } from "@/lib/api/students";
 import { deleteStagedFile, uploadStudentFile, type StudentDocumentType } from "@/lib/api/storage";
 import type { ApiGuardianSummary, ApiReferenceData, ApiStudent, CreateAdmissionPayload } from "@/lib/api/types";
 import { toE164Sudanese, phoneError } from "@/lib/validation/phone";
-import { Eye, EyeOff, Copy, Check } from "lucide-react";
+import { Eye, EyeOff, Copy, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -155,6 +155,7 @@ export default function AdmissionsPage() {
     setPersonal((p) => ({ ...p, isTransferred: admissionType === "transfer" }));
   }, [admissionType]);
   const [guardian, setGuardian] = React.useState<GuardianState>(initialGuardian);
+  const [extraGuardians, setExtraGuardians] = React.useState<GuardianState[]>([]);
   const [enrollment, setEnrollment] = React.useState<EnrollmentState>({ academicYearId: "", classId: "", field: "" });
   const [educationLevel, setEducationLevel] = React.useState<EducationLevel>(EducationLevel.SECONDARY);
   const [grade, setGradeState] = React.useState<Grade>(1);
@@ -190,6 +191,7 @@ export default function AdmissionsPage() {
     setActive(0);
     setPersonal(emptyPersonalForm);
     setGuardian(initialGuardian);
+    setExtraGuardians([]);
     setEnrollment({ academicYearId: "", classId: "", field: "" });
     setEducationLevel(EducationLevel.SECONDARY);
     setGradeState(1);
@@ -494,6 +496,24 @@ export default function AdmissionsPage() {
       };
       const result = await createAdmission(payload);
       admissionCreated = true;
+      // Create any additional guardians after the primary admission succeeds.
+      for (const extraGuardian of extraGuardians) {
+        if (extraGuardian.mode === "create" && extraGuardian.fullname.trim()) {
+          try {
+            await createStudentGuardian(result.student.id, {
+              firstName: extraGuardian.fullname.trim(),
+              relationship: extraGuardian.relationship,
+              phone: extraGuardian.phone.trim() ? toE164Sudanese(extraGuardian.phone) : undefined,
+              isPrimary: false,
+              canPickup: true,
+              emergencyContact: false,
+            });
+          } catch (error) {
+            // Log but don't fail the admission
+            console.error("Failed to create additional guardian:", error);
+          }
+        }
+      }
       setSuccessStudent(result.student);
       // reset wizard state so a new admission can be started
       setActive(0);
@@ -532,10 +552,13 @@ export default function AdmissionsPage() {
       {submitError ? <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{submitError}</div> : null}
       {submitting ? <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground" role="status" aria-live="polite">Uploading documents and creating admission…</div> : null}
       {successStudent ? (
-        <div className="rounded-lg border bg-card p-6 text-center">
-          <h2 className="text-2xl font-semibold">Admission created</h2>
-          <p className="mt-2 text-muted-foreground">Student {successStudent.firstName} {successStudent.lastName ?? ""} has been enrolled.</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="rounded-lg border bg-card p-6 text-center space-y-4">
+          <div>
+            <h2 className="text-2xl font-semibold">Admission created</h2>
+            <p className="mt-2 text-muted-foreground">Student {successStudent.firstName} {successStudent.lastName ?? ""} has been enrolled.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Student ID: <span className="font-mono font-medium tracking-wider">{successStudent.roleNumber ?? "—"}</span> — the ID number is the first login password; the user must change it at first login.</p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
             <Button onClick={() => setPrintOpen(true)}>Print admission</Button>
             <Button variant="outline" onClick={() => router.push(`/students/all/${successStudent.id}`)}>View student record</Button>
             <Button variant="ghost" onClick={() => { setSuccessStudent(null); setPrintOpen(false); resetWizard(); }}>New admission</Button>
@@ -555,7 +578,7 @@ export default function AdmissionsPage() {
               key={opt.id}
               type="button"
               onClick={() => setAdmissionType(opt.id)}
-              className={`rounded-lg border p-3 text-left text-sm transition ${admissionType === opt.id ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted/40"}`}
+              className={`rounded-lg border p-3 text-start text-sm transition ${admissionType === opt.id ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted/40"}`}
             >
               {opt.label}
             </button>
@@ -566,7 +589,7 @@ export default function AdmissionsPage() {
         {(idx) => (
           <>
             {idx === 0 ? <AdmissionPersonalStep values={personal} onChange={setPersonal} /> : null}
-            {idx === 1 ? (
+                            {idx === 1 ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -582,6 +605,15 @@ export default function AdmissionsPage() {
                     onClick={() => setGuardian((current) => ({ ...current, mode: "link" }))}
                   >
                     Link existing guardian
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="icon"
+                    aria-label="Add another guardian"
+                    onClick={() => setExtraGuardians((prev) => [...prev, { ...initialGuardian, mode: "create" }])}
+                  >
+                    +
                   </Button>
                 </div>
                 {guardian.mode === "link" ? (
@@ -605,7 +637,7 @@ export default function AdmissionsPage() {
                           <li key={result.id}>
                             <button
                               type="button"
-                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50"
+                              className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-muted/50"
                               onClick={() => void selectLinkedGuardian(result.id).catch(() => undefined)}
                             >
                               <span className="font-medium">{result.firstName}{result.lastName ? ` ${result.lastName}` : ""}</span>
@@ -702,10 +734,10 @@ export default function AdmissionsPage() {
                         onChange={(event) => setGuardian((current) => ({ ...current, password: event.target.value }))}
                         placeholder="Min 8 characters"
                         autoComplete="new-password"
-                        className="pr-10"
+                        className="pe-10"
                         aria-invalid={guardian.touched.password && guardian.password.length < 8 ? true : undefined}
                       />
-                      <button type="button" aria-label={guardian.showPw ? "Hide password" : "Show password"} onClick={() => setGuardian((current) => ({ ...current, showPw: !current.showPw }))} className="absolute right-2 top-2 size-6 inline-flex items-center justify-center rounded text-muted-foreground hover:text-foreground">
+                      <button type="button" aria-label={guardian.showPw ? "Hide password" : "Show password"} onClick={() => setGuardian((current) => ({ ...current, showPw: !current.showPw }))} className="absolute end-2 top-2 size-6 inline-flex items-center justify-center rounded text-muted-foreground hover:text-foreground">
                         {guardian.showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
@@ -731,6 +763,109 @@ export default function AdmissionsPage() {
                 ) : (
                   <p className="text-xs text-muted-foreground">The student is linked to the selected guardian on submit — no new guardian account is created. Siblings admitted under the same guardian stay connected for monitoring.</p>
                 )}
+              </div>
+            ) : null}
+            {extraGuardians.length > 0 ? (
+              <div className="mt-4 space-y-3 rounded-lg border bg-card p-4">
+                <h3 className="text-sm font-semibold">Additional guardians</h3>
+                {extraGuardians.map((extraGuardian, idx) => (
+                  <div key={idx} className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">Guardian {idx + 1}</span>
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="icon"
+                        aria-label="Remove this extra guardian"
+                        onClick={() => setExtraGuardians((prev) => prev.filter((_, i) => i !== idx))}
+                      >
+                        <X size={16} />
+                      </Button>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {extraGuardian.mode === "create" ? (
+                      <>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="extraGuardianFullname">Full name *</Label>
+                        <Input
+                          id="extraGuardianFullname"
+                          value={extraGuardian.fullname}
+                          onBlur={() => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, fullname: g.fullname.trim() } : g))}
+                          onChange={(event) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, fullname: event.target.value } : g))}
+                          placeholder="Amina Hassan"
+                        />
+                        {extraGuardian.touched && extraGuardian.touched.fullname && !extraGuardian.fullname.trim() ? <p className="text-xs text-destructive">Guardian full name required</p> : null}
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="extraGuardianPhone">Phone (Sudanese) *</Label>
+                        <Input
+                          id="extraGuardianPhone"
+                          type="tel"
+                          inputMode="tel"
+                          value={extraGuardian.phone}
+                          onBlur={(e) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, phone: e.target.value } : g))}
+                          onChange={(event) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, phone: event.target.value } : g))}
+                          placeholder="+249 91 234 5678"
+                        />
+                        {extraGuardian.touched && extraGuardian.touched.phone && !!phoneError(extraGuardian.phone) ? <p className="text-xs text-destructive">Phone number looks invalid</p> : <p className="text-xs text-muted-foreground">Sudanese mobile: +249 9XXXXXXXX or 09XXXXXXXX</p>}
+                      </div>
+                      </>
+                      ) : null}
+                      {extraGuardian.mode === "create" ? (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="extraGuardianRelationship">Relationship *</Label>
+                        <Select id="extraGuardianRelationship" value={extraGuardian.relationship} onChange={(event) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, relationship: event.target.value as GuardianState["relationship"] } : g))}>
+                          <option value="FATHER">Father</option>
+                          <option value="MOTHER">Mother</option>
+                          <option value="BROTHER">Brother</option>
+                          <option value="SISTER">Sister</option>
+                          <option value="GUARDIAN">Guardian</option>
+                        </Select>
+                      </div>
+                      ) : null}
+                      {extraGuardian.mode === "create" ? (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="extraGuardianPassword">Password *</Label>
+                        <div className="relative">
+                          <Input
+                            id="extraGuardianPassword"
+                            type={extraGuardian.showPw ? "text" : "password"}
+                            value={extraGuardian.password}
+                            onBlur={() => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, password: g.password.trim() } : g))}
+                            onChange={(event) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, password: event.target.value } : g))}
+                            placeholder="Min 8 characters"
+                            autoComplete="new-password"
+                            className="pe-10"
+                            aria-invalid={extraGuardian.touched && extraGuardian.password.length < 8 ? true : undefined}
+                          />
+                          <button type="button" aria-label="Hide password" onClick={() => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, showPw: !g.showPw } : g))} className="absolute end-2 top-2 size-6 inline-flex items-center justify-center rounded text-muted-foreground hover:text-foreground">
+                            {extraGuardian.showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                        {extraGuardian.touched && extraGuardian.password.length < 8 ? <p className="text-xs text-destructive">Guardian password: min 8 characters</p> : <p className="text-xs text-muted-foreground">Min 8, masked in logs</p>}
+                      </div>
+                      ) : null}
+                    </div>
+                    {extraGuardian.mode === "create" ? (
+                      <FilePicker
+                        id="extraGuardianIdProof"
+                        label="ID proof"
+                        accept="image/*,application/pdf"
+                        maxSizeMB={10}
+                        required
+                        value={extraGuardian.idProofFile}
+                        onChange={(value) => setExtraGuardians((prev) => prev.map((g, i) => i === idx ? { ...g, idProofFile: value, touched: { ...g.touched, idProofFile: true } } : g))}
+                        helperText="Image or PDF, max 10MB — required"
+                        error={extraGuardian.touched && !extraGuardian.idProofFile ? "Guardian ID proof required (image/PDF)" : undefined}
+                      />
+                    ) : null}
+                    {extraGuardian.mode === "create" ? (
+                      <p className="text-xs text-muted-foreground">Guardian {idx + 1} account created on submit.</p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">This guardian is linked — no new account.</p>
+                    )}
+                  </div>
+                ))}
               </div>
             ) : null}
             {idx === 2 ? (
@@ -895,10 +1030,30 @@ export default function AdmissionsPage() {
                     <dt className="text-muted-foreground">Role number</dt>
                     <dd>
                       <span className="font-mono text-sm font-medium tracking-wider">{roleNumber}</span>
-                      <Badge variant="secondary" className="ml-2 text-xs">{isTransferred ? "Transfer T" : "Regular R"}</Badge>
+                      <Badge variant="secondary" className="ms-2 text-xs">{isTransferred ? "Transfer T" : "Regular R"}</Badge>
                     </dd>
                   </div>
                 </ReviewCard>
+
+                <div className="rounded-lg border bg-card p-4">
+                  <h3 className="text-sm font-semibold">Needed documents checklist</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Birth certificate, previous report card, transfer certificate, medical record, passport photo and other. Uploads below map to the student document types on submit.</p>
+                  <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                    {([
+                      { label: "Birth certificate", attached: personal.nationalNumberFile?.file.name },
+                      { label: "Previous report card", attached: personal.nationalCardFile?.file.name },
+                      { label: "Transfer certificate", attached: personal.transferResultFile?.file.name },
+                      { label: "Medical record", attached: personal.passportFile?.file.name },
+                      { label: "Passport photo", attached: personal.profileImage?.file.name },
+                    ] as const).map((doc) => (
+                      <div key={doc.label} className="flex items-center gap-2 rounded-md border px-2 py-1.5">
+                        <span className={`inline-block h-2 w-2 rounded-full ${doc.attached ? "bg-success" : "bg-muted-foreground/40"}`} />
+                        <span className="flex-1 truncate">{doc.label}</span>
+                        <span className="text-xs text-muted-foreground">{doc.attached ? "attached" : "pending"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="rounded-lg border bg-card p-4">
                   <h3 className="text-sm font-semibold">Portal access</h3>

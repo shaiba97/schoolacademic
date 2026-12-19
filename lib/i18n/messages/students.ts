@@ -51,6 +51,7 @@ export const en = {
   "students.enrollmentRegular": "Regular",
   "students.enrollmentTransfer": "Transfer",
   "students.printList": "Print list (A4 PDF)",
+  "students.bulkPrintIdCards": "Print ID cards ({count})",
   "students.printIdCard": "Print ID card",
   "students.issueBonafide": "Issue bonafide",
   "students.issueTransferCertificate": "Issue transfer certificate",
@@ -224,6 +225,8 @@ export const en = {
   "students.tabPerformances": "Performances",
   "students.tabAttendance": "Attendance",
   "students.tabDocuments": "Documents",
+  "students.tabIssuedDocuments": "Issued documents",
+  "students.tabFeesStatus": "Fees status",
 
   "students.backToStudents": "Back to Students",
 
@@ -351,6 +354,7 @@ export const ar: Record<keyof typeof en, string> = {
   "students.enrollmentRegular": "نظامي",
   "students.enrollmentTransfer": "منقول",
   "students.printList": "طباعة القائمة (A4 PDF)",
+  "students.bulkPrintIdCards": "طباعة بطاقات الهوية ({count})",
   "students.printIdCard": "طباعة بطاقة الهوية",
   "students.issueBonafide": "إصدار شهادة قيد",
   "students.issueTransferCertificate": "إصدار شهادة انتقال",
@@ -524,6 +528,8 @@ export const ar: Record<keyof typeof en, string> = {
   "students.tabPerformances": "النتائج",
   "students.tabAttendance": "الحضور",
   "students.tabDocuments": "الوثائق",
+  "students.tabIssuedDocuments": "الوثائق المُصدرة",
+  "students.tabFeesStatus": "حالة الرسوم",
 
   "students.backToStudents": "العودة إلى الطلاب",
 

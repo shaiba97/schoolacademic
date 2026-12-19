@@ -244,3 +244,20 @@ Log non-obvious choices here instead of silently diverging from spec §1-8.
 - **Shell:** sidebar has Students, Academic, Exams (with the existing sub-tabs), Teachers, Departments, Documents; Dashboard and Profile left the sidebar — `/dashboard` still works, `/` and post-login now land on `/students/all`, and Profile moved to the top-bar user menu. Settings is added with Page 21 instead of linking a missing route.
 - **Top bar:** breadcrumb, global student search (debounced `/students?search=`, result jumps to the record, Enter opens `/students/all?search=`), language toggle, notifications (client-side `GET /notifications/me` + `PUT /notifications/read-all`), user menu (staff profile, profile link, sign out via `/api/session/logout`).
 - **Verification:** `npx tsc --noEmit` clean, eslint on changed files clean (one error fixed in the new search), `npm run build` clean. UI not opened in a browser: staff login credentials were not available.
+
+## 2026-12-19 -- Admissions: needed-documents checklist + multi-guardian (Step 4 remainder)
+
+- **Needed documents checklist** added to the Review step (Page 2 section 5): shows the five identity document types from the brief (birth certificate, previous report card, transfer certificate, medical record, passport photo) mapped onto the existing upload slots (national number, national card, transfer result, passport, profile image) with attached/pending status. The "other" slot is omitted from the checklist because the backend only accepts the six declared document types; the upload pipeline is unchanged.
+- **Multi-guardian support** added to the Guardian step: an "Add guardian" button pushes extra guardian entries (name, phone, relationship, password, ID proof) which are saved after the primary admission succeeds via `POST /students/:id/guardians/new`. The primary guardian still travels in the admission payload. The create-new path is the only path offered for extras (link-existing is left to the student details page) to avoid duplicating the search UI.
+- **Success preview enriched** with the student ID and the "ID number is the first login password" note, plus the existing Print/View/New-admission actions.
+- **Backend unchanged:** the admission DTO still accepts a single guardian; additional guardians reuse the existing student-guardians endpoint. No new document types were added.
+
+## 2026-12-19 -- Admissions print designs + ID cards (Step 5 remainder)
+
+- **Admission print variants** (4): fresh, transfer, repeating, promoted — each with level-based palettes (Secondary: burgundy/ivory/gold, Intermediate: royal blue/soft gold), RGB/CMYK toggle via CSS `filter: saturate(0.82) brightness(1.03)`.
+- **ID card front/back**: Front has photo + name/roll/level/grade/class/DOB/status; Back has guardian + emergency + return address + QR code. Both use §1 tokens (4px radius, no shadows), IBM Plex Sans for labels, Lucide icons. Valid for one academic year with renewal noted.
+- **Transfer certificate**: Former school + previous grade + transfer cert number + effective date + guardian info. Level palette per education level.
+- **Bonafide certificate**: Purpose selector (scholarship/visa/bank/transport). Guardian + student details (name/roll/level/grade/gender). Level palette.
+- **Dismissal notice**: Reason selector (disciplinary/academic/financial/other). Effective date + remarks. Guardian. Signatures (officer/stamp/principal). Formal dark palette (Secondary: burgundy).
+- **Print mode toggle**: RGB (screen) / CMYK (print) via CSS filter — each main color swatch shows its RGB and CMYK values in the UI.
+- **Backend unchanged**: all print components read from existing `student` record; no new fields added to the DTO. Photo stored at 600×600 ratio as declared in the brief.

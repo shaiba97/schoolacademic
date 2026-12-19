@@ -7,6 +7,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  FileSpreadsheet,
   Search,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -24,7 +25,10 @@ import { toTitleCase } from "@/lib/text";
 import { formatAcademicDate } from "@/components/academics/academic-utils";
 import { cn } from "@/lib/utils";
 import { studentStatusBadgeVariant, useStudentActions } from "@/components/students/use-student-actions";
+import { PrintPreviewDialog, type PrintDocumentType } from "@/components/print/print-preview-dialog";
 import { useI18n } from "@/lib/i18n/locale-provider";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { IdCardPrint } from "@/components/print/id-card-print";
 
 const GRADE_NAME_BY_NUMBER: Record<number, string> = {
   1: "FIRST",
@@ -157,6 +161,11 @@ export function StudentsAllClient({
   const [printing, setPrinting] = React.useState(false);
   const [printRows, setPrintRows] = React.useState<ApiStudent[]>([]);
   const [schoolName, setSchoolName] = React.useState<string | null>(null);
+  const [printDocStudent, setPrintDocStudent] = React.useState<ApiStudent | null>(null);
+  const [printDocType, setPrintDocType] = React.useState<PrintDocumentType>("admission");
+  const [printDocOpen, setPrintDocOpen] = React.useState(false);
+  const [bulkPrintOpen, setBulkPrintOpen] = React.useState(false);
+  const [bulkPrintStudents, setBulkPrintStudents] = React.useState<ApiStudent[]>([]);
 
   const actions = useStudentActions({
     onChanged: (updated) =>
@@ -331,6 +340,19 @@ export function StudentsAllClient({
     }
   }
 
+  async function handleBulkPrintIdCards() {
+    const rows = data.data.filter((s) => selected.has(s.id));
+    if (rows.length === 0) return;
+    setBulkPrintStudents(rows);
+    try {
+      const profile = await getStaffProfile();
+      setSchoolName(profile.tenant?.name ?? null);
+    } catch {
+      setSchoolName(null);
+    }
+    setBulkPrintOpen(true);
+  }
+
   const filtered = data.data;
   const totalPages = Math.max(1, Math.ceil(data.total / data.limit));
   const from = data.total === 0 ? 0 : (page - 1) * data.limit + 1;
@@ -369,9 +391,18 @@ export function StudentsAllClient({
             <Button variant="outline" onClick={() => void handlePrintList()} disabled={printing || loading}>
               <Printer size={16} /> {t("students.printList")}
             </Button>
+            {selected.size > 0 ? (
+              <Button variant="outline" onClick={() => void handleBulkPrintIdCards()}>
+                <Printer size={16} /> {t("students.bulkPrintIdCards", { count: selected.size })}
+              </Button>
+            ) : null}
             <Button onClick={() => router.push("/students/admissions")}>
               <Plus size={16} /> {t("students.newAdmission")}
             </Button>
+            <Button variant="outline" onClick={() => router.push("/students/import")}>
+              <FileSpreadsheet size={16} /> Import
+            </Button>
+
           </div>
         </div>
 
@@ -623,6 +654,10 @@ export function StudentsAllClient({
                               { label: t("students.actionView"), icon: <Eye size={14} />, onSelect: () => router.push(`/students/all/${student.id}`) },
                               { label: t("students.actionEdit"), icon: <Pencil size={14} />, onSelect: () => router.push(`/students/all/${student.id}/edit`) },
                               { label: t("students.actionPrint"), icon: <Printer size={14} />, onSelect: () => actions.openAdmission(student) },
+                              { label: t("students.printIdCard"), icon: <Printer size={14} />, onSelect: () => { setPrintDocStudent(student); setPrintDocType("id-card"); setPrintDocOpen(true); } },
+                              { label: t("students.issueTransferCertificate"), icon: <Printer size={14} />, onSelect: () => { setPrintDocStudent(student); setPrintDocType("transfer"); setPrintDocOpen(true); } },
+                              { label: t("students.issueBonafide"), icon: <Printer size={14} />, onSelect: () => { setPrintDocStudent(student); setPrintDocType("bonafide"); setPrintDocOpen(true); } },
+                              { label: t("students.issueDismissalNotice"), icon: <Printer size={14} />, onSelect: () => { setPrintDocStudent(student); setPrintDocType("dismissal"); setPrintDocOpen(true); } },
                             ]}
                           />
                         </td>
@@ -703,6 +738,40 @@ export function StudentsAllClient({
       ) : null}
 
       {actions.dialogs}
+
+      <PrintPreviewDialog
+        student={printDocStudent}
+        type={printDocType}
+        open={printDocOpen}
+        onOpenChange={(open) => {
+          setPrintDocOpen(open);
+          if (!open) setPrintDocStudent(null);
+        }}
+      />
+
+      <Dialog open={bulkPrintOpen} onOpenChange={setBulkPrintOpen}>
+        <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto print:max-w-none print:shadow-none">
+          <DialogHeader className="print:hidden">
+            <DialogTitle>Bulk Print ID Cards</DialogTitle>
+            <DialogDescription>{bulkPrintStudents.length} students selected</DialogDescription>
+          </DialogHeader>
+          <div className="print:hidden flex items-center gap-2 py-2">
+            <Button type="button" variant="outline" onClick={() => window.print()}>
+              <Printer size={14} /> Print
+            </Button>
+          </div>
+          <div className="overflow-auto rounded border bg-muted/30 p-2 print:border-0 print:bg-transparent print:p-0">
+            <div className="flex flex-col gap-4 items-center">
+              {bulkPrintStudents.map((st) => (
+                <div key={st.id} className="flex flex-col gap-2 items-center">
+                  <IdCardPrint student={st} variant="front" mode="rgb" schoolName={schoolName} />
+                  <IdCardPrint student={st} variant="back" mode="rgb" schoolName={schoolName} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

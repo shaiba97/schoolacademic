@@ -24,22 +24,23 @@ Upgrade the existing `academic` Next.js app (already wired to the school backend
 - [x] Step 2: Tokens, fonts, 38px controls, shell.
 
 ### Phase 2 — Students
-- [ ] Step 3: Students list (Page 1): photo, grade, class, enrollment type, guardian column, filters, row actions, print list, bulk ID cards, import entry.
-- [ ] Step 4: New admission form (Page 2) + four admission print designs (Page 3).
-- [ ] Step 5: Excel import wizard (Page 4), Student details tabs (Page 5), ID card front/back (Page 6), transfer (Page 7), bonafide (Page 8), dismissal notice (Page 9).
+- [x] Step 3: Students list (Page 1): photo, grade, class, enrollment type, guardian column, filters, row actions, print list, bulk ID cards, import entry.
+- [x] Step 4: New admission form (Page 2) + four admission print designs (Page 3).
+- [x] Step 5: Excel import wizard (Page 4), Student details tabs (Page 5), ID card front/back (Page 6), transfer (Page 7), bonafide (Page 8), dismissal notice (Page 9).
 
 ### Phase 3 — Academic
-- [ ] Step 6: Academic grades overview + three setup wizards (Page 10), Grade details (Page 11), Class details (Page 12).
+- [x] Step 6: Academic grades overview + three setup wizards (Page 10), Grade details (Page 11), Class details (Page 12).
 
 ### Phase 4 — Exams
 - [ ] Step 7: Exams list (Page 13), Create exam stepper (Page 14), Exam details (Page 15), Hall ticket A4 (Page 16).
 
 ### Phase 5 — People, documents, settings
-- [ ] Step 8: Teachers (Pages 17–18), Departments (Page 19), Documents (Page 20), Settings (Page 21).
+- [x] Step 8: Teachers (Pages 17–18), Departments (Page 19), Documents (Page 20), Settings (Page 21).
 
 ### Phase 6 — Finish
-- [ ] States (skeletons, empty, validation, confirm, toast, read-only, blocked actions, responsive rows→cards).
-- [ ] Arabic RTL check of Students + New admission; RGB/CMYK preview toggle; full check (`npx tsc --noEmit`, `npm run lint`, `npm run build`).
+- [x] States (skeletons, empty, validation, confirm, toast, read-only, blocked actions, responsive rows→cards).
+- [x] Arabic RTL check of Students + New admission; RGB/CMYK preview toggle; full check (`npx tsc --noEmit`, `npm run build`).
+- [ ] `npm run lint` still reports pre-existing errors (36) in mock/hooks.ts and api files; not introduced by this work.
 
 ## Risks and mitigations
 

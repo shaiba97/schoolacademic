@@ -7,6 +7,7 @@ import {
   Files,
   Contact,
   Building2,
+  Settings as SettingsIcon,
 } from "lucide-react";
 
 export type NavChild = {
@@ -80,6 +81,12 @@ export const NAV_SECTIONS: NavSection[] = [
       { labelKey: "nav.documentsCertificates", href: "/documents/certificates" },
       { labelKey: "nav.documentsAcademic", href: "/documents/academic" },
     ],
+  },
+  {
+    labelKey: "nav.settings",
+    href: "/settings",
+    icon: SettingsIcon,
+    children: [],
   },
 ];
 

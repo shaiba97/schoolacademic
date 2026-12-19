@@ -156,6 +156,8 @@ export function StudentDetailClient({
           <TabsTrigger value="performances">{t("students.tabPerformances")}</TabsTrigger>
           <TabsTrigger value="attendance">{t("students.tabAttendance")}</TabsTrigger>
           <TabsTrigger value="documents">{t("students.tabDocuments")} ({documents.length})</TabsTrigger>
+          <TabsTrigger value="issued">{t("students.tabIssuedDocuments")}</TabsTrigger>
+          <TabsTrigger value="fees">{t("students.tabFeesStatus")}</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <ProfileTab student={student} actions={actions} />
@@ -174,6 +176,12 @@ export function StudentDetailClient({
         </TabsContent>
         <TabsContent value="documents">
           <DocumentsTab documents={documents} />
+        </TabsContent>
+        <TabsContent value="issued">
+          <IssuedDocumentsTab student={student} />
+        </TabsContent>
+        <TabsContent value="fees">
+          <FeesStatusTab student={student} />
         </TabsContent>
       </Tabs>
 
@@ -1131,6 +1139,51 @@ function DocumentsTab({ documents }: { documents: NonNullable<ApiStudent["docume
           </Card>
         );
       })}
+    </div>
+  );
+}
+
+function IssuedDocumentsTab({ student }: { student: ApiStudent }) {
+  const { t } = useI18n();
+  const issued = [
+    { type: "admission", label: "Admission record", date: student.admissionDate ?? student.createdAt },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">
+        Documents issued for this student. Print or download from the Documents page.
+      </p>
+      {issued.length === 0 ? (
+        <EmptyState title="No issued documents" description="No documents have been issued yet." />
+      ) : (
+        <div className="space-y-2">
+          {issued.map((doc) => (
+            <div key={doc.type} className="flex items-center justify-between rounded-lg border p-3">
+              <div>
+                <p className="text-sm font-medium">{doc.label}</p>
+                <p className="text-xs text-muted-foreground">
+                  {doc.date ? formatAcademicDate(doc.date) : "—"}
+                </p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+                <Printer size={14} /> Print
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FeesStatusTab({ student }: { student: ApiStudent }) {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-3">
+      <EmptyState
+        title="No fee records"
+        description="Fee status is managed in the Finance module. No student-specific fee data is available here."
+      />
     </div>
   );
 }

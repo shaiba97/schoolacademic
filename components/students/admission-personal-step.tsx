@@ -306,13 +306,13 @@ export const AdmissionPersonalStep = React.forwardRef<PersonalStepHandle, Props>
                   placeholder="Min 8 characters"
                   autoComplete="new-password"
                   aria-invalid={!!fieldError("password")}
-                  className="pr-10"
+                  className="pe-10"
                 />
                 <button
                   type="button"
                   aria-label={showPw ? "Hide password" : "Show password"}
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-2 top-2 size-6 inline-flex items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                  className="absolute end-2 top-2 size-6 inline-flex items-center justify-center rounded text-muted-foreground hover:text-foreground"
                 >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
