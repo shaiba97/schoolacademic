@@ -9,6 +9,8 @@ import {
   Printer,
   FileSpreadsheet,
   Search,
+  Badge as BadgeIcon,
+  Upload,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -380,52 +382,60 @@ export function StudentsAllClient({
   return (
     <div className="space-y-4 print:space-y-0">
       <div className="print:hidden space-y-4">
-        <div className="flex flex-wrap gap-3 justify-between items-start">
+        {/* Page Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{t("students.title")}</h1>
-            <p className="text-sm text-muted-foreground">
-              Manage student records, admissions, and academic status.
+            <h1 className="text-headline-md font-headline-md text-on-surface tracking-tight">
+              {t("students.title")}
+            </h1>
+            <p className="text-body-sm text-on-surface-variant mt-1">
+              Manage student records, admissions, and academic status
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => void handlePrintList()} disabled={printing || loading}>
-              <Printer size={16} /> {t("students.printList")}
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => void handleBulkPrintIdCards()} disabled={selected.size === 0}>
+              <BadgeIcon size={16} /> Print ID cards
+              {selected.size > 0 ? (
+                <span className="ml-1 px-1.5 py-0.5 rounded bg-surface-container text-mono-sm tabular-nums">
+                  {selected.size}
+                </span>
+              ) : null}
             </Button>
-            {selected.size > 0 ? (
-              <Button variant="outline" onClick={() => void handleBulkPrintIdCards()}>
-                <Printer size={16} /> {t("students.bulkPrintIdCards", { count: selected.size })}
-              </Button>
-            ) : null}
-            <Button onClick={() => router.push("/students/admissions")}>
-              <Plus size={16} /> {t("students.newAdmission")}
+            <Button variant="outline" size="sm" onClick={() => void handlePrintList()} disabled={printing || loading}>
+              <Printer size={16} /> Print list (A4 PDF)
             </Button>
-            <Button variant="outline" onClick={() => router.push("/students/import")}>
-              <FileSpreadsheet size={16} /> Import
+            <Button variant="outline" size="sm" onClick={() => router.push("/students/import")}>
+              <Upload size={16} /> Import from Excel
             </Button>
-
+            <Button size="sm" onClick={() => router.push("/students/admissions")}>
+              <Plus size={16} /> New admission
+            </Button>
           </div>
         </div>
 
+        {/* Business Rule Info Banner */}
         <div className="flex items-start gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">
           <span className="mt-0.5 inline-block size-2 shrink-0 rounded-full bg-info" aria-hidden />
           <p>
-            <span className="font-medium text-foreground">Business rule:</span>{" "}
+            <span className="font-medium text-foreground">Business Rule:</span>{" "}
             {t("students.businessRuleBanner")}
           </p>
         </div>
 
+        {/* Filters Bar */}
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
+            {/* Search by name or ID */}
             <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.searchLabel")}</span>
+              <span className="text-xs font-medium text-muted-foreground">Search by name or ID</span>
               <div className="relative">
                 <Search size={16} className="absolute start-2.5 top-2.5 text-muted-foreground" aria-hidden />
                 <Input
-                  placeholder={t("students.searchPlaceholder")}
+                  placeholder="e.g. 26CS2R30 or Amina..."
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   className="ps-8"
-                  aria-label={t("students.searchAria")}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
@@ -435,8 +445,9 @@ export function StudentsAllClient({
                 />
               </div>
             </label>
+            {/* Education Level */}
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.colEducationLevel")}</span>
+              <span className="text-xs font-medium text-muted-foreground">Education Level</span>
               <select
                 value={levelFilter}
                 onChange={(event) => {
@@ -447,15 +458,15 @@ export function StudentsAllClient({
                   void load(1);
                 }}
                 className="h-[38px] rounded border border-input bg-background px-3 text-sm"
-                aria-label={t("students.filterLevelAria")}
               >
-                <option value="ALL">{t("students.filterAllLevels")}</option>
-                <option value="SECONDARY">{t("students.levelSecondary")}</option>
-                <option value="INTERMEDIATE">{t("students.levelIntermediate")}</option>
+                <option value="ALL">All</option>
+                <option value="SECONDARY">Secondary</option>
+                <option value="INTERMEDIATE">Intermediate</option>
               </select>
             </label>
+            {/* Grade */}
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.colGrade")}</span>
+              <span className="text-xs font-medium text-muted-foreground">Grade</span>
               <select
                 value={gradeFilter}
                 onChange={(event) => {
@@ -465,9 +476,8 @@ export function StudentsAllClient({
                   void load(1);
                 }}
                 className="h-[38px] rounded border border-input bg-background px-3 text-sm"
-                aria-label={t("students.filterGradeAria")}
               >
-                <option value="ALL">{t("students.filterAllGrades")}</option>
+                <option value="ALL">All Grades</option>
                 {availableGrades.map((g) => (
                   <option key={g} value={String(g)}>
                     {t("students.gradeLabel", { g })}
@@ -475,8 +485,9 @@ export function StudentsAllClient({
                 ))}
               </select>
             </label>
+            {/* Class */}
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.colClass")}</span>
+              <span className="text-xs font-medium text-muted-foreground">Class</span>
               <select
                 value={classFilter}
                 onChange={(event) => {
@@ -486,7 +497,7 @@ export function StudentsAllClient({
                 }}
                 className="h-[38px] rounded border border-input bg-background px-3 text-sm"
               >
-                <option value="ALL">{t("students.filterAllClasses")}</option>
+                <option value="ALL">All Classes</option>
                 {availableClasses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.className}
@@ -494,74 +505,44 @@ export function StudentsAllClient({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.colStatus")}</span>
-              <select
-                value={statusFilter}
-                onChange={(event) => {
-                  const v = event.target.value;
-                  setStatusFilter(v);
-                  void load(1);
-                }}
-                className="h-[38px] rounded border border-input bg-background px-3 text-sm"
-                aria-label={t("students.filterStatusAria")}
-              >
-                <option value="ALL">{t("students.filterAllStatuses")}</option>
-                {[
-                  "PENDING_ADMISSION",
-                  "ACTIVE",
-                  "INACTIVE",
-                  "GRADUATED",
-                  "TRANSFERRED",
-                  "WITHDRAWN",
-                  "POSTPONED",
-                  "FIRED",
-                ].map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s] ?? s}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">{t("students.colEnrollmentType")}</span>
-              <select
-                value={enrollmentFilter}
-                onChange={(event) => {
-                  const v = event.target.value;
-                  setEnrollmentFilter(v);
-                  void load(1);
-                }}
-                className="h-[38px] rounded border border-input bg-background px-3 text-sm"
-              >
-                <option value="ALL">{t("students.filterAllTypes")}</option>
-                <option value="REGULAR">{t("students.enrollmentRegular")}</option>
-                <option value="TRANSFER">{t("students.enrollmentTransfer")}</option>
-              </select>
-            </label>
-          </div>
-          <div className="mt-2 flex items-center justify-end gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => void load(1)} disabled={loading}>
-              {loading ? t("students.searching") : t("students.searchLabel")}
-            </Button>
-            {search || levelFilter !== "ALL" || gradeFilter !== "ALL" || classFilter !== "ALL" || statusFilter !== "ALL" || enrollmentFilter !== "ALL" ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setSearch("");
-                  setLevelFilter("ALL");
-                  setGradeFilter("ALL");
-                  setClassFilter("ALL");
-                  setStatusFilter("ALL");
-                  setEnrollmentFilter("ALL");
-                  void load(1);
-                }}
-              >
-                {t("students.clear")}
-              </Button>
-            ) : null}
+            {/* Status & Enrollment Type */}
+            <div className="grid grid-cols-2 gap-1">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">Status</span>
+                <select
+                  value={statusFilter}
+                  onChange={(event) => {
+                    const v = event.target.value;
+                    setStatusFilter(v);
+                    void load(1);
+                  }}
+                  className="h-[38px] rounded border border-input bg-background px-2 text-sm"
+                >
+                  <option value="ALL">All</option>
+                  {["PENDING_ADMISSION", "ACTIVE", "INACTIVE", "GRADUATED", "TRANSFERRED", "WITHDRAWN", "POSTPONED", "FIRED"].map((s) => (
+                    <option key={s} value={s}>
+                      {STATUS_LABELS[s] ?? s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">Enrollment</span>
+                <select
+                  value={enrollmentFilter}
+                  onChange={(event) => {
+                    const v = event.target.value;
+                    setEnrollmentFilter(v);
+                    void load(1);
+                  }}
+                  className="h-[38px] rounded border border-input bg-background px-2 text-sm"
+                >
+                  <option value="ALL">All</option>
+                  <option value="REGULAR">Regular</option>
+                  <option value="TRANSFER">Transfer</option>
+                </select>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -583,28 +564,28 @@ export function StudentsAllClient({
           />
         ) : (
           <div className="overflow-hidden rounded-lg border border-border bg-card">
-            <div className="max-h-[560px] overflow-auto">
+            <div className="max-h-[540px] overflow-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur">
                   <tr className="border-b border-border text-start text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     <th className="w-10 px-3 py-2">
                       <input
                         type="checkbox"
-                        aria-label="Select all rows"
+                        aria-label="Select all students"
                         checked={allSelected}
                         onChange={toggleAll}
                       />
                     </th>
-                    <th className="w-12 px-2 py-2">{t("students.colPhoto")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colRollNo")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colName")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colEducationLevel")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colGrade")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colClass")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colEnrollmentType")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colStatus")}</th>
-                    <th className="px-3 py-2 text-start">{t("students.colGuardian")}</th>
-                    <th className="sticky end-0 bg-muted/95 px-3 py-2 text-end">{t("students.colActions")}</th>
+                    <th className="w-12 px-2 py-2">Photo</th>
+                    <th className="px-3 py-2 text-start">Student ID</th>
+                    <th className="px-3 py-2 text-start">Full Name</th>
+                    <th className="px-3 py-2 text-start">Level</th>
+                    <th className="px-3 py-2 text-start">Grade</th>
+                    <th className="px-3 py-2 text-start">Class</th>
+                    <th className="px-3 py-2 text-start">Enrollment Type</th>
+                    <th className="px-3 py-2 text-start">Status</th>
+                    <th className="px-3 py-2 text-start">Guardian Name &amp; Phone</th>
+                    <th className="sticky end-0 bg-muted/95 px-3 py-2 text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -669,17 +650,17 @@ export function StudentsAllClient({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm">
               <span className="text-muted-foreground">
-                {t("students.showing", { from, to, total: data.total })}
+                Showing {filtered.length} of {data.total} students
               </span>
               <div className="flex items-center gap-1">
                 <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => void load(page - 1)}>
-                  {t("students.paginationPrevious")}
+                  Previous
                 </Button>
                 <span className="px-2 text-muted-foreground">
-                  {t("students.paginationPage", { page, totalPages })}
+                  Page {page} of {totalPages}
                 </span>
                 <Button variant="outline" size="sm" disabled={page >= totalPages || loading} onClick={() => void load(page + 1)}>
-                  {t("students.paginationNext")}
+                  Next
                 </Button>
               </div>
             </div>

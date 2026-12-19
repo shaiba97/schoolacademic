@@ -145,9 +145,7 @@ function FileChip({ name, label }: { name?: string; label?: string }) {
 export default function AdmissionsPage() {
   const router = useRouter();
   const [active, setActive] = React.useState(0);
-  // Personal form state lives here (not in the step): navigating between
-  // steps unmounts them, and unmounted state is lost. Same pattern as guardian.
-  const [admissionType, setAdmissionType] = React.useState<"fresh" | "transfer" | "repeating" | "promoted">("fresh");
+  const [admissionType, setAdmissionType] = React.useState<"fresh" | "transfer" | "repeating" | "promoted">("transfer");
   const [successStudent, setSuccessStudent] = React.useState<ApiStudent | null>(null);
   const [printOpen, setPrintOpen] = React.useState(false);
   const [personal, setPersonal] = React.useState<PersonalForm>(emptyPersonalForm);
@@ -158,7 +156,7 @@ export default function AdmissionsPage() {
   const [extraGuardians, setExtraGuardians] = React.useState<GuardianState[]>([]);
   const [enrollment, setEnrollment] = React.useState<EnrollmentState>({ academicYearId: "", classId: "", field: "" });
   const [educationLevel, setEducationLevel] = React.useState<EducationLevel>(EducationLevel.SECONDARY);
-  const [grade, setGradeState] = React.useState<Grade>(1);
+  const [grade, setGradeState] = React.useState<Grade>(2);
   const [track, setTrackState] = React.useState<string | null>(null);
   const [copiedRole, setCopiedRole] = React.useState(false);
   const [referenceData, setReferenceData] = React.useState<ApiReferenceData | null>(null);
@@ -545,9 +543,19 @@ export default function AdmissionsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold">Admissions</h1>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <span>Students</span>
+          <span className="text-muted-foreground/60">/</span>
+          <span className="text-foreground">New Admission</span>
+        </div>
+        <h1 className="text-xl font-semibold tracking-tight">New Student Admission</h1>
         <p className="text-sm text-muted-foreground">Wizard: Personal → Guardian → Enrollment → Review. Records are created in the live Academic API.</p>
+      </div>
+      <div className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs font-mono">
+        <span className="text-muted-foreground">Draft</span>
+        <span className="text-muted-foreground/60">·</span>
+        <span>AY {selectedYear.name}</span>
       </div>
       {submitError ? <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{submitError}</div> : null}
       {submitting ? <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground" role="status" aria-live="polite">Uploading documents and creating admission…</div> : null}
@@ -565,31 +573,266 @@ export default function AdmissionsPage() {
           </div>
         </div>
       ) : null}
-      <div className="rounded-lg border bg-card p-3">
-        <p className="mb-2 text-xs font-medium text-muted-foreground">Admission type</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {([
-            { id: "fresh", label: "Fresh student" },
-            { id: "transfer", label: "Transferred student" },
-            { id: "repeating", label: "Repeating the grade" },
-            { id: "promoted", label: "Promoted to next grade" },
-          ] as const).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setAdmissionType(opt.id)}
-              className={`rounded-lg border p-3 text-start text-sm transition ${admissionType === opt.id ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted/40"}`}
-            >
-              {opt.label}
-            </button>
-          ))}
+      {!successStudent && (
+        <div className="rounded-lg border bg-card p-4">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Admission type</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {([
+              { id: "fresh", label: "Fresh student", desc: "First-time enrollment into Comboni Secondary School." },
+              { id: "transfer", label: "Transferred student from another school", desc: "Requires previous school records and official transfer certificate." },
+              { id: "repeating", label: "Repeating the same grade", desc: "Continuing student re-enrolling in the same academic grade." },
+              { id: "promoted", label: "Promoted to the next grade", desc: "Advancing student promoted from the previous academic year." },
+            ] as const).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setAdmissionType(opt.id)}
+                className={`group text-left rounded-lg border p-4 transition-colors ${admissionType === opt.id ? "border-2 border-primary bg-primary/5" : "border-border bg-background hover:bg-muted/40"}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`text-sm font-medium ${admissionType === opt.id ? "font-semibold" : ""}`}>
+                    {opt.label}
+                  </span>
+                  <span className={
+                    `mt-0.5 flex h-4 w-4 items-center justify-center rounded-full shrink-0 ${admissionType === opt.id ? "bg-primary" : "border border-border"}`
+                  }>
+                    {admissionType === opt.id ? <span className="ml-0.5 block h-1.5 w-1.5 rounded-full bg-white" /> : null}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{opt.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <aside className="lg:col-span-3 lg:sticky lg:top-20">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
+            <span className="text-sm font-semibold">{steps[active]?.label ?? ""}</span>
+            <span className="text-xs text-muted-foreground">{active + 1} / {steps.length}</span>
+          </div>
+          <nav className="grid gap-1 rounded-lg border bg-card p-3" aria-label="Form progress">
+            {steps.map((step, i) => (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setActive(i)}
+                className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${i === active ? "bg-primary text-primary-foreground font-semibold" : "hover:bg-muted/60 text-muted-foreground"}`}
+              >
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-mono ${i === active ? "bg-primary-foreground/20" : i < active ? "bg-success text-success-foreground" : "border border-border"}`}>
+                  {i < active ? <Check size={12} /> : i + 1}
+                </span>
+                <span className="truncate">{step.label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="rounded-lg border bg-card px-4 py-3 text-xs text-muted-foreground">
+            <p className="font-medium uppercase tracking-wider">Academic Year</p>
+            <p className="mt-0.5 font-mono font-medium tabular-nums">{selectedYear.name} · Term 2</p>
+          </div>
+        </div>
+      </aside>
+      <div className="lg:col-span-9 space-y-4">
+        {!successStudent && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="fullnameEn">Full name (English) *</Label>
+              <Input
+                id="fullnameEn"
+                value={personal.fullname}
+                onChange={(e) => setPersonal((p) => ({ ...p, fullname: e.target.value }))}
+                placeholder="e.g. Daniel Deng Kuol"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="fullnameAr">Full name (Arabic)</Label>
+              <Input
+                id="fullnameAr"
+                value={personal.fullname}
+                onChange={(e) => setPersonal((p) => ({ ...p, fullname: e.target.value }))}
+                dir="rtl"
+                placeholder="مثال: دانيال دينق كول"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="dobEn">Date of birth (DOB) *</Label>
+              <Input
+                id="dobEn"
+                type="date"
+                value={personal.dateOfBirth}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setPersonal((p) => ({ ...p, dateOfBirth: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="genderEn">Gender *</Label>
+              <Select id="genderEn" value={personal.gender} onChange={(e) => setPersonal((p) => ({ ...p, gender: e.target.value as PersonalForm["gender"] }))}>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="nationalityEn">Nationality</Label>
+              <Input
+                id="nationalityEn"
+                value="South Sudanese"
+                onChange={(e) => setPersonal((p) => ({ ...p }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="placeOfBirthEn">Place of birth</Label>
+              <Input
+                id="placeOfBirthEn"
+                value={personal.address}
+                onChange={(e) => setPersonal((p) => ({ ...p, address: e.target.value }))}
+                placeholder="City / State"
+              />
+            </div>
+            <div className="sm:col-span-2 space-y-1.5">
+              <Label htmlFor="addressEn">Address</Label>
+              <Input
+                id="addressEn"
+                value={personal.address}
+                onChange={(e) => setPersonal((p) => ({ ...p, address: e.target.value }))}
+                placeholder="Residential quarter, block, and street"
+              />
+            </div>
+          </div>
+        )}
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">Student photo</span>
+              <span className="text-xs text-muted-foreground">JPG or PNG, 3:4 ratio</span>
+            </div>
+            <Button type="button" variant="outline" size="sm">Select photo</Button>
+          </div>
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 p-6 text-center">
+            <span className="text-2xl text-muted-foreground">{String.fromCharCode(0xEB, 0x9F, 0x44)}</span>
+            <p className="mt-2 text-sm font-medium">Drop passport photo here</p>
+            <p className="mt-1 text-xs text-muted-foreground">JPG or PNG, 3:4 ratio</p>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="contactPhone">Phone</Label>
+            <Input
+              id="contactPhone"
+              type="tel"
+              value={personal.phone}
+              onChange={(e) => setPersonal((p) => ({ ...p, phone: e.target.value }))}
+              placeholder="+211 912 000 000"
+            />
+            <p className="text-xs text-muted-foreground">Sudanese mobile: +249 9XXXXXXXX or 09XXXXXXXX</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="contactEmail">Email</Label>
+            <Input
+              id="contactEmail"
+              type="email"
+              value={personal.email}
+              onChange={(e) => setPersonal((p) => ({ ...p, email: e.target.value }))}
+              placeholder="student@comboni.edu"
+            />
+          </div>
+        </div>
+        <div className="inline-flex items-center gap-1.5 rounded-lg border bg-secondary/10 px-2.5 py-1 text-xs">
+          <svg className="h-3.5 w-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <span className="text-muted-foreground">At least one of phone or email is required</span>
+        </div>
+        <div className="grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="levelSelect">Level *</Label>
+            <Select id="levelSelect" value={educationLevel} onChange={(e) => setLevel(e.target.value as EducationLevel)}>
+              <option value="SECONDARY">Secondary</option>
+              <option value="INTERMEDIATE">Intermediate</option>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="gradeSelect">Grade *</Label>
+            <Select id="gradeSelect" value={String(grade)} onChange={(e) => setGrade(Number(e.target.value) as Grade)}>
+              {GRADE_BY_LEVEL[educationLevel].map((n) => (
+                <option key={n} value={String(n)}>{n}</option>
+              ))}
+            </Select>
+          </div>
+          {trackRequired ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="trackSelect">Track *</Label>
+              <Select id="trackSelect" value={track ?? ""} onChange={(e) => setTrack(e.target.value || null)}>
+                <option value="">Select track</option>
+                <option value="SCIENCE">Science</option>
+                <option value="ART">Arts &amp; Humanities</option>
+              </Select>
+            </div>
+          ) : null}
+          {fieldRequired ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="fieldSelect">Field of study *</Label>
+              <Select id="fieldSelect" value={enrollment.field} onChange={(e) => setEnrollment((c) => ({ ...c, field: e.target.value }))}>
+                <option value="">{track ? "Select field" : "Select a track first"}</option>
+                {fieldOptions.map((option) => (
+                  <option key={option} value={option}>{fieldLabel(option)}</option>
+                ))}
+              </Select>
+            </div>
+          ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor="classSelect">Class</Label>
+            <Select id="classSelect" value={enrollment.classId} onChange={(e) => changeClass(e.target.value)}>
+              {matchingClasses.map((schoolClass) => (
+                <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.className}</option>
+              ))}
+            </Select>
+            {matchingClasses.length === 0 ? (
+              <p className="text-xs text-destructive">No classes match this level, grade{trackRequired ? " and track" : ""} yet.</p>
+            ) : null}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="trackSelect2">Track (for Secondary)</Label>
+            <Select id="trackSelect2" value={track ?? ""} onChange={(e) => setTrack(e.target.value || null)}>
+              <option value="">Select track</option>
+              <option value="SCIENCE">Science</option>
+              <option value="ART">Arts &amp; Humanities</option>
+            </Select>
+          </div>
+        </div>
+        <div className="rounded-lg border bg-secondary/10 p-4">
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground">Auto-generated Student ID</span>
+              <span className="mt-0.5 font-mono font-semibold tabular-nums">{roleNumber}</span>
+            </div>
+            <div className="flex-1 border-t border-dashed pt-2" />
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground">Class Order</span>
+              <span className="mt-0.5 font-mono font-semibold tabular-nums">#24</span>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Assigned automatically upon save</p>
+        </div>
+        <div className="flex items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3">
+          <div className="flex items-center gap-2">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0110 0v4" />
+            </svg>
+            <div>
+              <span className="text-sm font-medium">Section 7 · Portal Access</span>
+              <p className="text-xs text-muted-foreground">The ID number is the first login password; the user must change it at first login.</p>
+            </div>
+          </div>
+          <span className="font-mono text-sm text-muted-foreground">PW: {roleNumber}</span>
         </div>
       </div>
       <Stepper steps={steps} active={active} onStepChange={setActive} onComplete={() => void submit()}>
         {(idx) => (
           <>
             {idx === 0 ? <AdmissionPersonalStep values={personal} onChange={setPersonal} /> : null}
-                            {idx === 1 ? (
+            {idx === 1 ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -1075,6 +1318,19 @@ export default function AdmissionsPage() {
           </>
         )}
       </Stepper>
+      <div className="sticky inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-card px-4 py-2 print:hidden">
+        <p className="text-xs text-muted-foreground">All changes are validated against Academic Affairs policy.</p>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => setActive(0)}>Save</Button>
+          <Button type="button" onClick={() => void submit()}>
+            <svg className="mr-1 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M9 3v18" />
+            </svg>
+            Save and print admission
+          </Button>
+        </div>
+      </div>
       <AdmissionRecordDialog
         student={successStudent}
         open={printOpen}

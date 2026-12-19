@@ -48,6 +48,14 @@ Owner: Buffy. Update after each major step.
 - [x] Grade-level subject assignment and teacher assignment tabs.
 - [x] Check: `npx tsc --noEmit` passes.
 
+## Phase 4 — Pages 13-16 Exams
+- [x] Page 13 Exams list (`components/exams/exam-wizard-view.tsx`) — rewritten as a table (exam name, grade, classes, subjects, start/end date, status, students, rooms, View/Edit actions), empty state, quick-wizard links, loading skeletons, error banner.
+- [x] Page 14 Create exam (`components/exams/create-exam-form.tsx`) — converted to a 5-step Stepper (Details → Subjects → Timetable → Students & Rooms → Review), added exam type selector (Regular/Backlog, secondary-only Backlog), Review summary.
+- [x] Page 15 Exam details (`components/examinations/exam-detail-client.tsx`) — added Students tab (seat/room), Timetable tab (slot list), metadata grid (classes/subjects/totals), kept Subjects and Rooms tabs.
+- [x] Page 16 Hall ticket A4 (`components/print/hall-ticket-print.tsx`) — printable A4 hall ticket with exam/room/student details, subjects schedule table, instructions, signatures, stamp, QR placeholder; wired into hall-tickets-client.
+- [x] Check: `npx tsc --noEmit` passes.
+- [x] Check: `npm run build` passes.
+
 ## Step 8 — Pages 17-21 Teachers, Departments, Documents, Settings
 - [x] Teachers page at `/teachers` with live API data and department filtering.
 - [x] Departments page at `/departments` with live API data.

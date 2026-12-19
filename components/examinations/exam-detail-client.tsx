@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Download, FileText, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,8 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { addExamSubject, publishExamResults, removeExamSubject, updateExam } from "@/lib/api/exams";
+import { addExamSubject, publishExamResults, removeExamSubject, updateExam, listExamRooms } from "@/lib/api/exams";
+import { listExamSlots, createSlot, updateSlot, deleteSlot } from "@/lib/api/scheduling";
 import { deleteStagedFile, downloadExamSampleFile, friendlyFileName, uploadExamSample } from "@/lib/api/storage";
 import { RoomAssignmentsSection } from "@/components/examinations/room-assignments-section";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -46,6 +47,7 @@ import type {
   ApiExamSubject,
   ApiExamType,
   ApiGradingScale,
+  ApiTimetableSlot,
   ApiRoomAssignment,
   ApiSchoolClass,
   ApiClassSubject,
@@ -76,7 +78,9 @@ export function ExamDetailClient({
   const router = useRouter();
   const [subjects, setSubjects] = React.useState<ApiExamSubject[]>(exam.examSubjects ?? []);
   const [rooms, setRooms] = React.useState<ApiRoomAssignment[]>(exam.examRoomAssignments ?? []);
-  const [tab, setTab] = React.useState("subjects");
+  const [slots, setSlots] = React.useState<ApiTimetableSlot[]>([]);
+  const [slotsLoading, setSlotsLoading] = React.useState(false);
+  const [tab, setTab] = React.useState("students");
   const [error, setError] = React.useState("");
   const [editOpen, setEditOpen] = React.useState(false);
   const [addOpen, setAddOpen] = React.useState(false);
@@ -143,6 +147,14 @@ export function ExamDetailClient({
       .then(setClassSubjects)
       .catch((cause) => setLoadError(academicErrorMessage(cause, "Unable to load subjects")));
   }, [addOpen, classId]);
+
+  React.useEffect(() => {
+    setSlotsLoading(true);
+    listExamSlots(exam.id)
+      .then(setSlots)
+      .catch(() => setSlots([]))
+      .finally(() => setSlotsLoading(false));
+  }, [exam.id]);
 
   async function handleEdit(event: React.FormEvent) {
     event.preventDefault();
@@ -344,6 +356,24 @@ function sampleFileName() {
                 {exam.startsOn?.slice(0, 10) ?? "—"} → {exam.endsOn?.slice(0, 10) ?? "—"}
               </p>
             </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-border mt-3">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">Classes</span>
+                <span className="text-sm font-medium">{Array.from(new Set(subjects.map((s) => s.classSubject?.schoolClass?.className).filter(Boolean))).join(", ") || "—"}</span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">Subjects</span>
+                <span className="text-sm font-medium">{subjects.length}</span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">Dates</span>
+                <span className="text-xs font-mono">{exam.startsOn?.slice(0, 10) ?? "—"} → {exam.endsOn?.slice(0, 10) ?? "—"}</span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">Totals</span>
+                <span className="text-xs font-mono">{rooms.reduce((a, r) => a + (r.students?.length ?? 0), 0)} students · {rooms.length} rooms · {subjects.length} subjects</span>
+              </div>
+            </div>
             <div className="flex gap-2 shrink-0">
               <Button variant="outline" size="sm" onClick={() => { setFormError(""); setEditOpen(true); }}>
                 <Pencil size={14} /> Edit
@@ -396,9 +426,55 @@ function sampleFileName() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
+          <TabsTrigger value="students">Students</TabsTrigger>
           <TabsTrigger value="subjects">Subjects</TabsTrigger>
           <TabsTrigger value="rooms">Rooms{roomLocked ? ` (${rooms.length})` : ""}</TabsTrigger>
+          <TabsTrigger value="timetable">Timetable{slots.length > 0 ? ` (${slots.length})` : ""}</TabsTrigger>
         </TabsList>
+        <TabsContent value="students">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Exam Students</CardTitle>
+          <CardDescription>Students seated across rooms, with seat and room assignment.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {rooms.length === 0 ? (
+            <EmptyState
+              title="No students seated"
+              description="Assign at least one room on the Rooms tab to seat students."
+            />
+          ) : (
+            <div className="space-y-3">
+              {rooms.map((room) => (
+                <div key={room.id} className="rounded-lg border p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{room.hall?.name ?? "Hall"}</span>
+                    <Badge variant="secondary">{room.students?.length ?? 0} seated</Badge>
+                  </div>
+                  {(room.students ?? []).length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No students seated.</p>
+                  ) : (
+                    <ul className="divide-y rounded-lg border">
+                      {(room.students ?? []).map((s) => (
+                        <li key={s.studentId} className="flex items-center justify-between px-3 py-1.5 text-sm">
+                          <span className="font-medium truncate">
+                            {s.student ? `${s.student.firstName} ${s.student.lastName ?? ""}`.trim() : s.studentId.slice(0, 8)}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="font-mono">Seat {s.seatOrder}</Badge>
+                            <span className="text-xs text-muted-foreground font-mono">{s.student?.roleNumber ?? "—"}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+        </TabsContent>
         <TabsContent value="subjects">
       <Card>
         <CardHeader>
@@ -446,6 +522,58 @@ function sampleFileName() {
         </TabsContent>
         <TabsContent value="rooms">
           <RoomAssignmentsSection examId={exam.id} subjects={subjects} rooms={rooms} onRoomsChange={setRooms} />
+        </TabsContent>
+        <TabsContent value="timetable">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Exam Timetable</CardTitle>
+              <CardDescription>Sessions by date. Add a subject slot with start/end times; duration is calculated automatically.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {slotsLoading ? (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              ) : slots.length === 0 ? (
+                <EmptyState
+                  title="No sessions scheduled"
+                  description="Add a timetable slot to schedule subjects by date."
+                />
+              ) : (
+                <div className="space-y-2">
+                  {slots.map((slot) => (
+                    <div key={slot.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">
+                          {slot.examSubject?.classSubject?.subject?.name ?? slot.examSubjectId}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {slot.date.slice(0, 10)} · {slot.startTime} – {slot.endTime}
+                          {slot.hall ? ` · ${slot.hall.name}` : ""}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={async () => {
+                          try {
+                            await deleteSlot(slot.id);
+                            setSlots((current) => current.filter((s) => s.id !== slot.id));
+                          } catch (cause) {
+                            setError(academicErrorMessage(cause, "Unable to delete slot"));
+                          }
+                        }}
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Create and edit timetable slots in the Scheduling module. Use the slots API for full CRUD including hall assignment and invigilation duties.
+              </p>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

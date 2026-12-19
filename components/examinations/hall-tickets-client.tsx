@@ -15,7 +15,9 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { getExam, listExams, listExamRooms } from "@/lib/api/exams";
-import type { ApiExam, ApiRoomAssignment } from "@/lib/api/types";
+import { listExamSlots } from "@/lib/api/scheduling";
+import type { ApiExam, ApiRoomAssignment, ApiTimetableSlot } from "@/lib/api/types";
+import { HallTicketPrint } from "@/components/print/hall-ticket-print";
 import { academicErrorMessage } from "@/components/academics/academic-utils";
 
 export function HallTicketsClient() {
@@ -23,7 +25,9 @@ export function HallTicketsClient() {
   const [examId, setExamId] = React.useState("");
   const [examName, setExamName] = React.useState("");
   const [rooms, setRooms] = React.useState<ApiRoomAssignment[]>([]);
+  const [slots, setSlots] = React.useState<ApiTimetableSlot[]>([]);
   const [roomId, setRoomId] = React.useState("");
+  const [mode, setMode] = React.useState<"rgb" | "cmyk">("rgb");
   const [loading, setLoading] = React.useState(true);
   const [roomsLoading, setRoomsLoading] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -44,9 +48,10 @@ export function HallTicketsClient() {
     if (!id) return;
     setRoomsLoading(true);
     try {
-      const [full, assigned] = await Promise.all([getExam(id), listExamRooms(id)]);
+      const [full, assigned, slotList] = await Promise.all([getExam(id), listExamRooms(id), listExamSlots(id).catch(() => [] as ApiTimetableSlot[])]);
       setExamName(full.name);
       setRooms(assigned);
+      setSlots(slotList);
       if (assigned.length === 1) setRoomId(assigned[0].id);
     } catch (cause) {
       setError(academicErrorMessage(cause, "Unable to load rooms"));
@@ -151,29 +156,58 @@ export function HallTicketsClient() {
             {students.length === 0 ? (
               <p className="text-sm text-muted-foreground">No students seated in this room.</p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 print:grid-cols-2 print:gap-4">
-                {students.map((s) => (
-                  <div key={s.studentId} className="rounded-lg border p-4 space-y-1.5 break-inside-avoid">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold truncate">
-                        {s.student ? `${s.student.firstName} ${s.student.lastName ?? ""}`.trim() : s.studentId.slice(0, 8)}
+              <>
+                <div className="grid gap-3 sm:grid-cols-2 mb-3">
+                  {room && students.length > 0 ? (
+                    <div className="sm:col-span-2 flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Preview:</span>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-0.5 rounded-md border bg-muted px-1.5 py-0.5 text-foreground text-xs font-medium whitespace-nowrap"
+                        onClick={() => setMode((m) => (m === "rgb" ? "cmyk" : "rgb"))}
+                      >
+                        <span className={mode === "rgb" ? "font-medium text-foreground" : "text-muted-foreground"}>RGB</span>
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg>
+                        <span className={mode === "cmyk" ? "font-medium text-foreground" : "text-muted-foreground"}>CMYK</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 print:grid-cols-2 print:gap-4">
+                  {students.map((s) => (
+                    <div key={s.studentId} className="rounded-lg border p-4 space-y-1.5 break-inside-avoid">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold truncate">
+                          {s.student ? `${s.student.firstName} ${s.student.lastName ?? ""}`.trim() : s.studentId.slice(0, 8)}
+                        </p>
+                        <Badge variant="secondary" className="font-mono">Seat {s.seatOrder}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        {s.student?.roleNumber ?? "—"}
                       </p>
-                      <Badge variant="secondary" className="font-mono">Seat {s.seatOrder}</Badge>
+                      <div className="flex flex-wrap gap-1.5 pt-1 text-xs">
+                        <Badge variant="outline">{examName}</Badge>
+                        <Badge variant="outline">{room.hall?.name ?? "Hall"}</Badge>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground font-mono">
-                      {s.student?.roleNumber ?? "—"}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-1 text-xs">
-                      <Badge variant="outline">{examName}</Badge>
-                      <Badge variant="outline">{room.hall?.name ?? "Hall"}</Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
       ) : null}
+
+      {/* Print-only A4 hall tickets */}
+      <div className="hidden print:block">
+        {room
+          ? students.map((s) => (
+              <div key={s.studentId} className="break-after-page">
+                <HallTicketPrint exam={exams.find((e) => e.id === examId) ?? ({ id: examId, name: examName } as ApiExam)} room={room} student={s} slots={slots} mode={mode} />
+              </div>
+            ))
+          : null}
+      </div>
     </div>
   );
 }
