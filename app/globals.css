@@ -24,6 +24,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -47,53 +48,61 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-plex);
+  --font-arabic: var(--font-plex-arabic);
 }
 
+/*
+ * Academic Affairs design system (§1 of the brief).
+ * Compact, institutional, calm, data-dense: white cards on a light grey page,
+ * 1px grey borders, 4px radius, no shadows, no gradients. Black primary;
+ * one green for success, red for errors, amber for warnings.
+ * Fonts: IBM Plex Sans (headings, labels, numbers), Inter (body),
+ * IBM Plex Sans Arabic (Arabic).
+ */
 :root {
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --success: oklch(0.62 0.14 145);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.78 0.12 80);
-  --warning-foreground: oklch(0.2 0 0);
-  --info: oklch(0.6 0.12 220);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: #1a1c1c;
+  --popover: #ffffff;
+  --popover-foreground: #1a1c1c;
+  --primary: #1b1b1b;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f3f3;
+  --secondary-foreground: #1a1c1c;
+  --muted: #f3f3f3;
+  --muted-foreground: #4c4546;
+  --accent: #eeeeee;
+  --accent-foreground: #1a1c1c;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #cfc4c5;
+  --input: #cfc4c5;
+  --ring: #1b1b1b;
+  --chart-1: #1a1c1c;
+  --chart-2: #4c4546;
+  --chart-3: #7d7273;
+  --chart-4: #a89c9d;
+  --chart-5: #cfc4c5;
+  --success: #006e2d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #7a3e00;
+  --info: #1d4ed8;
+  --radius: 0.25rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1a1c1c;
+  --sidebar-primary: #1b1b1b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f3f3;
+  --sidebar-accent-foreground: #1a1c1c;
+  --sidebar-border: #cfc4c5;
+  --sidebar-ring: #1b1b1b;
+  --background: #f9f9f9;
+  --foreground: #1a1c1c;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -107,6 +116,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -115,6 +125,11 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  --success: oklch(0.62 0.14 145);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.78 0.12 80);
+  --warning-foreground: oklch(0.2 0 0);
+  --info: oklch(0.6 0.12 220);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -123,21 +138,32 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-@apply font-sans;
-}
-
-/* Arabic runs hand a compact, complete Arabic face ahead of the Latin one. */
-html[lang="ar"] body {
-  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-plex), var(--font-inter), system-ui, sans-serif;
+  }
+  /* IDs, counts, dates and phone numbers line up in tables. */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Arabic runs hand a compact, complete Arabic face ahead of the Latin one. */
+  html[lang="ar"] body {
+    font-family: var(--font-plex-arabic), var(--font-plex), "Segoe UI", Tahoma, sans-serif;
+  }
 }

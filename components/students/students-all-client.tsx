@@ -135,11 +135,11 @@ function MenuButton({
   );
 }
 
-export function StudentsAllClient({ initialData, initialError }: { initialData: ApiPaginated<ApiStudent>; initialError?: string }) {
+export function StudentsAllClient({ initialData, initialError, initialSearch = "" }: { initialData: ApiPaginated<ApiStudent>; initialError?: string; initialSearch?: string }) {
   const router = useRouter();
   const { t } = useI18n();
   const [data, setData] = React.useState(initialData);
-  const [search, setSearch] = React.useState("");
+  const [search, setSearch] = React.useState(initialSearch);
   const [page, setPage] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState(initialError ?? "");

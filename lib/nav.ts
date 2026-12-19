@@ -1,16 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "@/lib/i18n/locale-provider";
 import {
-  LayoutDashboard,
   Users,
   GraduationCap,
   ClipboardCheck,
-  FileText,
-  TrendingUp,
   Files,
   Contact,
   Building2,
-  UserRound,
 } from "lucide-react";
 
 export type NavChild = {
@@ -26,13 +22,12 @@ export type NavSection = {
   children: NavChild[];
 };
 
+/**
+ * Primary sidebar, in the order of the Academic Affairs brief:
+ * Students, Academic, Exams, Teachers, Departments, Documents, Settings.
+ * Settings is added with its page; the account menu holds My Profile.
+ */
 export const NAV_SECTIONS: NavSection[] = [
-  {
-    labelKey: "nav.dashboard",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    children: [],
-  },
   {
     labelKey: "nav.students",
     href: "/students",
@@ -77,7 +72,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Building2,
     children: [],
   },
-{
+  {
     labelKey: "nav.documents",
     href: "/documents",
     icon: Files,
@@ -85,12 +80,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { labelKey: "nav.documentsCertificates", href: "/documents/certificates" },
       { labelKey: "nav.documentsAcademic", href: "/documents/academic" },
     ],
-  },
-  {
-    labelKey: "nav.profile",
-    href: "/profile",
-    icon: UserRound,
-    children: [],
   },
 ];
 
@@ -101,9 +90,9 @@ export function findSectionByHref(pathname: string): NavSection | undefined {
 
 export function breadcrumbs(pathname: string): { labelKey?: MessageKey; fallbackLabel?: string; href?: string }[] {
   const segs = pathname.split("/").filter(Boolean);
-  if (segs.length === 0) return [{ labelKey: "nav.dashboard", href: "/dashboard" }];
+  if (segs.length === 0) return [{ labelKey: "nav.students", href: "/students" }];
   const section = findSectionByHref(pathname);
-  if (!section) return [{ labelKey: "nav.dashboard", href: "/dashboard" }];
+  if (!section) return [{ labelKey: "nav.students", href: "/students" }];
   const crumbs: { labelKey?: MessageKey; fallbackLabel?: string; href?: string }[] = [
     { labelKey: section.labelKey, href: section.href },
   ];

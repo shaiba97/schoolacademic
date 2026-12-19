@@ -29,7 +29,7 @@ export function SecondaryNav() {
   return (
     <div className="w-full min-w-0 overflow-hidden">
       <div
-        className="flex gap-1.5 overflow-x-auto overflow-y-hidden p-1"
+        className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
         role="tablist"
         aria-label={t(section.labelKey)}
       >
@@ -42,10 +42,10 @@ export function SecondaryNav() {
               role="tab"
               aria-selected={active}
               className={cn(
-                "whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors border",
+                "whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors",
                 active
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted",
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {t(child.labelKey)}

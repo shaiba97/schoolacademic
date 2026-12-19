@@ -14,13 +14,10 @@ export function LanguageToggle({ className }: { className?: string }) {
       size="sm"
       aria-label={locale === "en" ? "Switch to Arabic" : "Switch to English"}
       onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-      className={cn(
-        "h-8 gap-1.5 rounded-full border-foreground/20 bg-background px-3 text-[13px] font-bold text-foreground shadow-sm hover:bg-primary hover:border-primary hover:text-primary-foreground",
-        className,
-      )}
+      className={cn("h-9.5 gap-1.5 bg-card px-3 text-xs font-semibold", className)}
     >
       <Languages size={14} className="shrink-0" aria-hidden />
-      {locale === "en" ? "ع" : "En"}
+      {locale === "en" ? "EN / AR" : "AR / EN"}
     </Button>
   );
 }

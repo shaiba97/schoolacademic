@@ -55,7 +55,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/students/all");
       router.refresh();
     } catch {
       setError(t("login.networkError"));
