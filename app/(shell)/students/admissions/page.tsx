@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Stepper } from "@/components/ui/stepper";
+import { AdmissionRecordDialog } from "@/components/students/admission-record-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/native-select";
@@ -10,7 +11,7 @@ import { FilePicker } from "@/components/ui/file-picker";
 import { useRouter } from "next/navigation";
 import { createAdmission, getGuardian, getStudentReferenceData, listStudents, searchGuardians } from "@/lib/api/students";
 import { deleteStagedFile, uploadStudentFile, type StudentDocumentType } from "@/lib/api/storage";
-import type { ApiGuardianSummary, ApiReferenceData, CreateAdmissionPayload } from "@/lib/api/types";
+import type { ApiGuardianSummary, ApiReferenceData, ApiStudent, CreateAdmissionPayload } from "@/lib/api/types";
 import { toE164Sudanese, phoneError } from "@/lib/validation/phone";
 import { Eye, EyeOff, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -146,7 +147,13 @@ export default function AdmissionsPage() {
   const [active, setActive] = React.useState(0);
   // Personal form state lives here (not in the step): navigating between
   // steps unmounts them, and unmounted state is lost. Same pattern as guardian.
+  const [admissionType, setAdmissionType] = React.useState<"fresh" | "transfer" | "repeating" | "promoted">("fresh");
+  const [successStudent, setSuccessStudent] = React.useState<ApiStudent | null>(null);
+  const [printOpen, setPrintOpen] = React.useState(false);
   const [personal, setPersonal] = React.useState<PersonalForm>(emptyPersonalForm);
+  React.useEffect(() => {
+    setPersonal((p) => ({ ...p, isTransferred: admissionType === "transfer" }));
+  }, [admissionType]);
   const [guardian, setGuardian] = React.useState<GuardianState>(initialGuardian);
   const [enrollment, setEnrollment] = React.useState<EnrollmentState>({ academicYearId: "", classId: "", field: "" });
   const [educationLevel, setEducationLevel] = React.useState<EducationLevel>(EducationLevel.SECONDARY);
@@ -454,6 +461,7 @@ export default function AdmissionsPage() {
           grade,
           address: personal.address.trim(),
           ...(personal.phone.trim() ? { phone: personal.phone.trim() } : {}),
+          ...(personal.email.trim() ? { email: personal.email.trim() } : {}),
           isTransferred: personal.isTransferred,
           ...(personal.formerSchoolName.trim() ? { formerSchoolName: personal.formerSchoolName.trim() } : {}),
         },
@@ -486,7 +494,9 @@ export default function AdmissionsPage() {
       };
       const result = await createAdmission(payload);
       admissionCreated = true;
-      router.push(`/students/all/${result.student.id}`);
+      setSuccessStudent(result.student);
+      // reset wizard state so a new admission can be started
+      setActive(0);
     } catch (error) {
       if (!admissionCreated) {
         await Promise.all(uploaded.map((file) => deleteStagedFile(file.objectKey).catch(() => undefined)));
@@ -521,6 +531,37 @@ export default function AdmissionsPage() {
       </div>
       {submitError ? <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{submitError}</div> : null}
       {submitting ? <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground" role="status" aria-live="polite">Uploading documents and creating admission…</div> : null}
+      {successStudent ? (
+        <div className="rounded-lg border bg-card p-6 text-center">
+          <h2 className="text-2xl font-semibold">Admission created</h2>
+          <p className="mt-2 text-muted-foreground">Student {successStudent.firstName} {successStudent.lastName ?? ""} has been enrolled.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Button onClick={() => setPrintOpen(true)}>Print admission</Button>
+            <Button variant="outline" onClick={() => router.push(`/students/all/${successStudent.id}`)}>View student record</Button>
+            <Button variant="ghost" onClick={() => { setSuccessStudent(null); setPrintOpen(false); resetWizard(); }}>New admission</Button>
+          </div>
+        </div>
+      ) : null}
+      <div className="rounded-lg border bg-card p-3">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Admission type</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {([
+            { id: "fresh", label: "Fresh student" },
+            { id: "transfer", label: "Transferred student" },
+            { id: "repeating", label: "Repeating the grade" },
+            { id: "promoted", label: "Promoted to next grade" },
+          ] as const).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setAdmissionType(opt.id)}
+              className={`rounded-lg border p-3 text-left text-sm transition ${admissionType === opt.id ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted/40"}`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <Stepper steps={steps} active={active} onStepChange={setActive} onComplete={() => void submit()}>
         {(idx) => (
           <>
@@ -859,12 +900,31 @@ export default function AdmissionsPage() {
                   </div>
                 </ReviewCard>
 
-                <p className="text-xs text-muted-foreground">Submitting uploads the selected files, creates the student, guardian, enrollment, and document records atomically, and then opens the live student record.</p>
+                <div className="rounded-lg border bg-card p-4">
+                  <h3 className="text-sm font-semibold">Portal access</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Generated IDs for the new accounts. The ID number is the first login password; the user must change it at first login.</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <span className="text-xs text-muted-foreground">Student ID</span>
+                      <p className="font-mono font-medium tracking-wider">{roleNumber}</p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground">Guardian ID</span>
+                      <p className="font-mono font-medium tracking-wider">{guardian.mode === "link" && guardian.linkedGuardian ? guardian.linkedGuardian.id.slice(0, 8) : "generated on save"}</p>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">Submitting uploads the selected files, creates the student, guardian, enrollment, and document records atomically, and then shows the admission preview.</p>
               </div>
             ) : null}
           </>
         )}
       </Stepper>
+      <AdmissionRecordDialog
+        student={successStudent}
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+      />
     </div>
   );
 }

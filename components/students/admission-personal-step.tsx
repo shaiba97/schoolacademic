@@ -20,6 +20,7 @@ export type PersonalForm = {
   gender: Gender;
   address: string;
   phone: string;
+  email: string;
   password: string;
   profileImage: FileVal;
   nationalNumberFile: FileVal;
@@ -38,6 +39,7 @@ export const emptyPersonalForm: PersonalForm = {
   gender: Gender.MALE,
   address: "",
   phone: "",
+  email: "",
   password: "",
   profileImage: null,
   nationalNumberFile: null,
@@ -74,6 +76,12 @@ export function validatePersonalForm(form: PersonalForm, editMode = false): bool
     if (!form.address?.trim()) return "Address required";
     if (form.phone?.trim() && !/^[+]?[\d\s-]{7,20}$/.test(form.phone.trim())) {
       return "Phone number looks invalid (digits, optional + prefix, 7-20 characters)";
+    }
+    if (form.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      return "Email looks invalid";
+    }
+    if (!form.phone?.trim() && !form.email?.trim()) {
+      return "At least one of phone or email is required";
     }
     if (!editMode) {
       if (!form.password) return "Password required";
@@ -268,6 +276,20 @@ export const AdmissionPersonalStep = React.forwardRef<PersonalStepHandle, Props>
                 aria-invalid={!!fieldError("phone")}
               />
               {fieldError("phone") ? <p className="text-xs text-destructive">{fieldError("phone")}</p> : <p className="text-xs text-muted-foreground">Optional — digits with optional + prefix</p>}
+            </div>
+
+            {/* Email (optional) */}
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={form.email}
+                onChange={(e) => set({ email: e.target.value })}
+                placeholder="email@example.com"
+                aria-invalid={!!fieldError("email")}
+              />
+              {fieldError("email") ? <p className="text-xs text-destructive">{fieldError("email")}</p> : <p className="text-xs text-muted-foreground">Optional — valid email</p>}
             </div>
 
             {/* Password — creation only; account passwords never change here */}
