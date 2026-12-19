@@ -586,6 +586,7 @@ export type StudentListQuery = {
   academicYearId?: string;
   educationLevel?: string;
   grade?: number;
+  isTransferred?: boolean;
 };
 
 export type CreateStudentPayload = {

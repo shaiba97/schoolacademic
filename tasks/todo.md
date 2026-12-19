@@ -25,4 +25,9 @@ Owner: Buffy. Update after each major step.
 - [x] Check: `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 
 ## Step 3 — Page 1 Students list
-- [ ] (next)
+- [x] Filters (search, level, grade, class, status, enrollment type) wired to the API.
+- [x] Table: photo, student ID, full name, level, grade, class, enrollment type badge, status badge, guardian name+phone, row actions.
+- [x] Business-rule banner.
+- [x] Print list (A4 PDF) with a print sheet.
+- [x] Pagination and selection checkboxes.
+- [ ] Deferred to Step 5: row actions Print ID card / Issue bonafide / Issue transfer certificate / Issue dismissal notice; bulk Print ID cards; Import from Excel entry.

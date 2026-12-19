@@ -17,6 +17,7 @@ export function listStudents(query: StudentListQuery = {}) {
   if (query.academicYearId) params.set("academicYearId", query.academicYearId);
   if (query.educationLevel) params.set("educationLevel", query.educationLevel);
   if (query.grade !== undefined) params.set("grade", String(query.grade));
+  if (query.isTransferred !== undefined) params.set("isTransferred", String(query.isTransferred));
   return academicApiFetch<ApiPaginated<ApiStudent>>(`/students?${params.toString()}`);
 }
 
