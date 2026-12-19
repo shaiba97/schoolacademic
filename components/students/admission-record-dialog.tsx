@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, Printer } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,10 +11,11 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/native-select";
 import { useI18n } from "@/lib/i18n/locale-provider";
-import { formatAcademicDate } from "@/components/academics/academic-utils";
 import { studentFullName } from "@/lib/api/mappers";
 import type { ApiStudent } from "@/lib/api/types";
+import { AdmissionPrint, type AdmissionVariant, type PrintMode } from "@/components/print/admission-print";
 
 export function AdmissionRecordDialog({
   student,
@@ -27,64 +27,49 @@ export function AdmissionRecordDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useI18n();
-  const [showingEnglish, setShowingEnglish] = React.useState(true);
+  const [variant, setVariant] = React.useState<AdmissionVariant>("fresh");
+  const [mode, setMode] = React.useState<PrintMode>("rgb");
 
-  const generateEnglishLetter = (s: ApiStudent) => {
-    const name = studentFullName(s);
-    const rollNo = s.roleNumber ?? "—";
-    const dob = formatAcademicDate(s.dateOfBirth);
-    const gender = s.gender ?? "—";
-    const level = s.educationLevel ?? "—";
-    const grade = s.grade ?? "—";
-    const joined = formatAcademicDate(s.admissionDate ?? s.createdAt);
-    return `This is to certify that ${name}, Roll number ${rollNo}, born on ${dob} (${gender}), has been officially admitted and accepted into ${level} · Grade ${grade} at our institution, effective ${joined}.`;
-  };
+  React.useEffect(() => {
+    if (student?.isTransferred) setVariant("transfer");
+    else setVariant("fresh");
+  }, [student]);
 
-  const generateArabicLetter = (s: ApiStudent) => {
-    const name = studentFullName(s);
-    const rollNo = s.roleNumber ?? "—";
-    const dob = formatAcademicDate(s.dateOfBirth);
-    const gender = s.gender ?? "—";
-    const level = s.educationLevel ?? "—";
-    const grade = s.grade ?? "—";
-    const joined = formatAcademicDate(s.admissionDate ?? s.createdAt);
-    return `يشهد بأنه ${name} (رقم القيد: ${rollNo}) المولود بتاريخ ${dob} (${gender})، قد تم قبوله رسمياً في ${level} · الصف ${grade} بمؤسستنا التعليمية واعتماده ${joined}.`;
-  };
+  if (!student) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto print:max-w-none print:shadow-none">
+        <DialogHeader className="print:hidden">
           <DialogTitle>{t("admission.letterHeader")}</DialogTitle>
-          <DialogDescription>{student ? `${studentFullName(student)} · ${student.roleNumber}` : ""}</DialogDescription>
-          <DialogFooter className="justify-between">
-            <Button
-              variant="outline"
-              onClick={() => setShowingEnglish(!showingEnglish)}
-            >
-              {showingEnglish ? t("admission.toggleArabic") : t("admission.toggleEnglish")}
-            </Button>
-          </DialogFooter>
+          <DialogDescription>{studentFullName(student)} · {student.roleNumber}</DialogDescription>
         </DialogHeader>
 
-        {student ? (
-          <div className="space-y-6 text-sm">
-            {showingEnglish ? (
-              <div className="rounded-lg border p-4 text-left">
-                <p className="font-medium text-primary">{t("admission.letterEnglish")}</p>
-                <p dangerouslySetInnerHTML={{ __html: generateEnglishLetter(student) }} className="mt-2 text-muted-foreground break-all" />
-              </div>
-            ) : null}
-            {!showingEnglish ? (
-              <div className="rounded-lg border p-4 text-right">
-                <p className="font-medium text-primary">{t("admission.letterArabic")}</p>
-                <p dangerouslySetInnerHTML={{ __html: generateArabicLetter(student) }} className="mt-2 text-muted-foreground break-all" />
-              </div>
-            ) : null}
+        <div className="print:hidden flex flex-wrap items-center gap-2 py-2">
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Variant</span>
+            <Select value={variant} onChange={(e) => setVariant(e.target.value as AdmissionVariant)} className="h-9">
+              <option value="fresh">Fresh</option>
+              <option value="transfer">Transfer</option>
+              <option value="repeating">Repeating</option>
+              <option value="promoted">Promoted</option>
+            </Select>
+          </label>
+          <div className="flex items-center gap-1 rounded border p-0.5">
+            <Button size="sm" variant={mode === "rgb" ? "default" : "ghost"} onClick={() => setMode("rgb")}>
+              RGB
+            </Button>
+            <Button size="sm" variant={mode === "cmyk" ? "default" : "ghost"} onClick={() => setMode("cmyk")}>
+              CMYK
+            </Button>
           </div>
-        ) : null}
+        </div>
 
-        <DialogFooter className="gap-2 sm:gap-0" style={{ marginTop: "-1rem" }}>
+        <div className="overflow-auto rounded border bg-muted/30 p-2 print:border-0 print:bg-transparent print:p-0">
+          <AdmissionPrint student={student} variant={variant} mode={mode} />
+        </div>
+
+        <DialogFooter className="print:hidden gap-2 sm:gap-0">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.close")}
           </Button>
@@ -92,10 +77,9 @@ export function AdmissionRecordDialog({
             <Printer size={14} /> {t("common.print")}
           </Button>
           <Button type="button" onClick={() => window.print()}>
-            <Download size={14} /> {t("admission.downloadPdf")}
+            {t("admission.downloadPdf")}
           </Button>
         </DialogFooter>
-        <p className="text-xs text-muted-foreground">{t("admission.downloadHint")}</p>
       </DialogContent>
     </Dialog>
   );
