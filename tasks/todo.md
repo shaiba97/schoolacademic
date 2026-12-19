@@ -31,3 +31,4 @@ Owner: Buffy. Update after each major step.
 - [x] Print list (A4 PDF) with a print sheet.
 - [x] Pagination and selection checkboxes.
 - [ ] Deferred to Step 5: row actions Print ID card / Issue bonafide / Issue transfer certificate / Issue dismissal notice; bulk Print ID cards; Import from Excel entry.
+- [x] Admission A4 print designs (Page 3): 4 variants (fresh/transfer/repeating/promoted) with RGB/CMYK toggle wired into the admission dialog.
