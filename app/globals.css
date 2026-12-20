@@ -147,6 +147,33 @@
   margin: 12mm;
 }
 
+/* Dedicated document print stylesheet: only the generated document prints,
+   at the exact @page size set by the Documents page, with no UI chrome. */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #document-print-root,
+  #document-print-root * {
+    visibility: visible !important;
+  }
+  #document-print-root {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

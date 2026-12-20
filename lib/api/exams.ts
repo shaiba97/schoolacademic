@@ -85,3 +85,44 @@ export function reorderRoomStudents(examId: string, roomId: string, payload: Reo
 export function removeExamRoom(examId: string, roomId: string) {
   return academicApiFetch<{ id: string }>(`/exams/${examId}/rooms/${roomId}`, { method: "DELETE" });
 }
+
+export type SeatingCell = {
+  row: number;
+  column: number;
+  studentId: string;
+  studentName: string;
+  group: string;
+};
+
+export type RoomSeatingResult = {
+  ok: boolean;
+  feasible: boolean;
+  seed: number;
+  rows: number;
+  columns: number;
+  seats: (SeatingCell | null)[];
+  assignments: SeatingCell[];
+  violations: Array<{
+    a: SeatingCell;
+    b: SeatingCell;
+  }>;
+  error?: string;
+  steps: number;
+  examId: string;
+  roomId: string;
+  hallId: string;
+  roomName: string;
+  capacity: number;
+  seatsPerExam: number | null;
+};
+
+export function generateRoomSeating(
+  examId: string,
+  roomId: string,
+  payload: { rows?: number; columns?: number; seed?: number } = {},
+) {
+  return academicApiFetch<RoomSeatingResult>(`/exams/${examId}/rooms/${roomId}/seating`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

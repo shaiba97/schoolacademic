@@ -1,2 +1,5 @@
-import { redirect } from "next/navigation";
-export default function Page(){ redirect("/documents/certificates"); }
+import { DocumentsClient } from "@/components/documents/documents-client";
+
+export default function DocumentsPage() {
+  return <DocumentsClient />;
+}

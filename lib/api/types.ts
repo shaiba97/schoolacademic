@@ -289,6 +289,10 @@ export type ApiHall = {
   capacity: number;
   type: "PHYSICAL" | "VIRTUAL";
   roomNumber?: number;
+  classroomId?: string | null;
+  seatsPerExam?: number | null;
+  rows?: number | null;
+  columns?: number | null;
 };
 
 export type ApiExamSubject = {
@@ -431,7 +435,16 @@ export type ApiInvigilationDuty = {
 };
 
 export type CreateExamTypePayload = { name: string; defaultWeight?: number };
-export type CreateHallPayload = { name: string; capacity: number; type?: "PHYSICAL" | "VIRTUAL"; roomNumber?: number };
+export type CreateHallPayload = {
+  name: string;
+  capacity: number;
+  type?: "PHYSICAL" | "VIRTUAL";
+  roomNumber?: number;
+  classroomId?: string | null;
+  seatsPerExam?: number | null;
+  rows?: number | null;
+  columns?: number | null;
+};
 export type CreateExamSubjectPayload = {
   classSubjectId: string;
   examDate?: string;
