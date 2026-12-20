@@ -77,10 +77,7 @@ export const NAV_SECTIONS: NavSection[] = [
     labelKey: "nav.documents",
     href: "/documents",
     icon: Files,
-    children: [
-      { labelKey: "nav.documentsCertificates", href: "/documents/certificates" },
-      { labelKey: "nav.documentsAcademic", href: "/documents/academic" },
-    ],
+    children: [],
   },
   {
     labelKey: "nav.settings",

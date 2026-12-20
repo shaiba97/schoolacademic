@@ -21,6 +21,7 @@ import { academicErrorMessage } from "@/components/academics/academic-utils";
 import { DocumentTemplateForm } from "@/components/settings/document-template-form";
 import { BonafidePurposes } from "@/components/settings/bonafide-purposes";
 import { ExamRoomsSettings } from "@/components/settings/exam-rooms-settings";
+import { ExamsPerYearSettings } from "@/components/settings/exams-per-year-settings";
 
 type SectionKey = DocumentType | "EXAM_ROOMS";
 const SECTIONS: SectionKey[] = [...DOCUMENT_TYPES, "EXAM_ROOMS"];
@@ -122,7 +123,8 @@ export function DocumentSettingsClient() {
           {error}
         </p>
       ) : !meta ? null : section === "EXAM_ROOMS" ? (
-        <div role="tabpanel" aria-label={t("settings.tpl.sec.EXAM_ROOMS")}>
+        <div role="tabpanel" aria-label={t("settings.tpl.sec.EXAM_ROOMS")} className="space-y-5">
+          <ExamsPerYearSettings />
           <ExamRoomsSettings />
         </div>
       ) : (
